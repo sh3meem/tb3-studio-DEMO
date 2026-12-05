@@ -8,8 +8,8 @@
     rosbridge and hands out the Studio page; open http://ROBOT-IP:8080 on any
     computer or phone on the same network.
   </description>
-  <maintainer email="tb3studio@example.com">Mohammed Shameem Karuvara Kunnath</maintainer>
-  <license>TBD</license>
+  <maintainer email="sh3meem@gmail.com">Mohammed Shameem Karuvara Kunnath</maintainer>
+  <license>MIT</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 

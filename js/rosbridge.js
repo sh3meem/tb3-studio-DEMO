@@ -8,8 +8,7 @@
      ------------------------------------   ------------------------------
      subscribe / unsubscribe  (topic)       publish          (topic data)
      advertise / publish      (topic)       service_response (service reply)
-     call_service                           action_feedback / action_result
-     send_action_goal / cancel_action_goal  status           (errors)
+     call_service                           status           (errors)
 
    This file wraps those messages in a small class so the rest of the
    app can just say:  ros.subscribe('/odom', type, callback)
@@ -32,7 +31,6 @@ class RosbridgeClient {
     this.subs = new Map();          // topic -> {type, opts, cbs:Set}
     this.adv = new Map();           // topic -> type   (publishers we announced)
     this.calls = new Map();         // id -> pending service call
-    this.goals = new Map();         // id -> action handlers
     this.rx = new Map();            // topic -> message counters (see _count below)
     this.net = { msgs: 0, bytes: 0, mps: 0, bps: 0, _m: 0, _b: 0 };   // everything that arrives on the socket
     this._on = {};
@@ -70,7 +68,7 @@ class RosbridgeClient {
     const s = this.sock; this.sock = null;
     if (s) { try { s.close(); } catch (e) { /* ignore */ } }
     for (const c of this.calls.values()) { clearTimeout(c.t); c.rej(new Error('disconnected')); }
-    this.calls.clear(); this.goals.clear();
+    this.calls.clear();
     this._setState('closed');
     if (!silent) this._emit('close');
   }
@@ -157,18 +155,6 @@ class RosbridgeClient {
 
   async ping() { const t = performance.now(); await this.callService('/rosapi/get_time', {}, 2500); return performance.now() - t; }
 
-  /* ---- actions (long-running goals) ---------------------------------- */
-  sendActionGoal(action, type, args, handlers = {}) {
-    const id = 'goal_' + (++this._id);
-    this.goals.set(id, Object.assign({ action }, handlers));
-    this._send({ op: 'send_action_goal', id, action, action_type: type, args, feedback: true });
-    return id;
-  }
-  cancelActionGoal(id) {
-    const g = this.goals.get(id);
-    this._send({ op: 'cancel_action_goal', id, action: g ? g.action : '' });
-  }
-
   /* ---- incoming messages ------------------------------------------ */
   _onMsg(m, len = 0) {
     this.net.msgs++; this.net.bytes += len; this.net._m++; this.net._b += len;
@@ -188,19 +174,7 @@ class RosbridgeClient {
         else c.res(m.values);
         break;
       }
-      case 'action_feedback': { const g = this.goals.get(m.id); if (g && g.onFeedback) g.onFeedback(m.values); break; }
-      case 'action_result': {
-        const g = this.goals.get(m.id); if (!g) break;
-        this.goals.delete(m.id);
-        if (g.onResult) g.onResult(m.status, m.values, m.result !== false);
-        break;
-      }
-      case 'status': {
-        this._emit('status', m);
-        const g = m.id && this.goals.get(m.id);
-        if (g && m.level === 'error') { this.goals.delete(m.id); if (g.onError) g.onError(m.msg); }
-        break;
-      }
+      case 'status': if (m.level === 'error') console.warn('[rosbridge]', m.msg); break;   // rosbridge reports a problem with one of our requests
     }
   }
 }

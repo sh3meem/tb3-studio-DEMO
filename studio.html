@@ -119,7 +119,7 @@
 
         <div class="empty" id="sceneEmpty">
           <h3>Connect to your robot</h3>
-          <p>Start the robot (or Gazebo) and rosbridge, then type the robot's IP. Find it with <code>hostname -I</code>.</p>
+          <p>On the robot, run <code>ros2 launch tb3_studio studio.launch.py</code> (or just rosbridge), then type the robot's IP. Find it with <code>hostname -I</code>.</p>
           <form class="empty-form" id="emptyForm" novalidate>
             <input class="txt" id="emptyUrl" type="text" spellcheck="false" autocomplete="off" placeholder="192.168.64.2" aria-label="Robot IP address">
             <button class="btn dark" type="submit" id="emptyConnect">Connect</button>

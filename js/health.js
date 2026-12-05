@@ -28,7 +28,8 @@
     pending: new Map(),        // id -> {first, last}: seen, but not long enough to count yet
     history: [],               // faults that came and went
     cmd: null,                 // last velocity command seen on /cmd_vel (from anyone)
-    tClock: 0,
+    tClock: 0,        // when the simulation time last moved forward (from /clock)
+    simT: null,
     notify: store.get('notify', false),
     sig: '',
   };
@@ -67,7 +68,7 @@
       const oStale = odomExp && c.age(S.tOdom) > 2000, sStale = scanExp && c.age(S.tScan) > 2000;
       const out = [];
       if (oStale && sStale && !(S.pingFail > 0)) {
-        const clock = F.tClock ? (c.age(F.tClock) > 3000 ? ' /clock has stopped as well, so the simulation looks paused or closed.' : ' /clock is still running, so the simulation runs but the robot nodes (drive, LiDAR) stopped publishing.') : '';
+        const clock = F.tClock ? (c.age(F.tClock) > 3000 ? ' The simulation time (/clock) has stopped too, so Gazebo looks paused or closed.' : ' The simulation time (/clock) still moves, so Gazebo runs but the robot nodes (drive, LiDAR) stopped publishing.') : '';
         out.push({ id: 'data_stopped', group: 'odom', sev: 'crit', confirm: 0, title: 'No data from the robot',
           detail: `Nothing on /odom or /scan for ${S.tOdom ? secs(c.age(S.tOdom)) : 'the whole connection'}, but rosbridge still answers.${clock}`,
           hint: 'Gazebo is probably paused or closed (check the play button in Gazebo), or the robot launch crashed. Check the terminal that runs it. The safety guard blocks driving while /scan is silent.',
@@ -222,7 +223,7 @@
   function overall(c) {
     const act = sorted(), serious = act.filter(f => f.sev !== 'info');
     if (!c.conn) return { state: 'idle', pill: 'Health', hero: 'Not monitoring', sub: 'Connect to the robot to start the health checks.' };
-    if (!Feeds.watching()) return { state: 'idle', pill: 'Paused', hero: 'Not watching right now', sub: 'The checks need live data, so they run while Live, Health or Speed is open. Turn on "Keep checking health on every page" in Settings to watch all the time.' };
+    if (!Feeds.watching()) return { state: 'idle', pill: 'Health off', hero: 'Not watching right now', sub: 'The checks need live data, so they run while Live or Health is open. Turn on "Keep checking health on every page" in Settings to watch all the time.' };
     if (serious.length) {
       const w = worst(serious), n = serious.length;
       return { state: w, pill: w === 'crit' ? (n > 1 ? `${n} issues` : 'Fault') : (n > 1 ? `${n} warnings` : 'Warning'), hero: n === 1 ? '1 issue needs attention' : `${n} issues need attention`, sub: serious[0].title };
@@ -294,7 +295,8 @@
      Wiring
      =================================================================== */
   const onCmd = m => { const tw = (m && m.twist) || m || {}; const l = tw.linear || {}, a = tw.angular || {}; F.cmd = { lin: l.x || 0, ang: a.z || 0, t: Date.now() }; };
-  const onClock = () => { F.tClock = Date.now(); };
+  // Gazebo keeps sending /clock while paused, but the time inside stops: only count it when the time changes
+  const onClock = m => { const t = m && m.clock ? m.clock.sec + m.clock.nanosec / 1e9 : null; if (t !== F.simT) { F.simT = t; F.tClock = Date.now(); } };
   // /cmd_vel and /clock feed the "stuck" and "simulator paused" rules; they only run while a page that checks health is open
   const WATCH = ['health'];
   Feeds.add('cmd', '/cmd_vel', () => { const t = S.topics.find(x => x.name === '/cmd_vel'); return t ? t.type : null; }, onCmd, { throttle: 100, queue: 1 }, WATCH, true);
@@ -303,7 +305,7 @@
   const prevTopics = window.onTopicsRefreshed;
   window.onTopicsRefreshed = () => { if (prevTopics) prevTopics(); Feeds.sync(); };
   const prevReset = window.resetPanels;
-  window.resetPanels = () => { if (prevReset) prevReset(); F.active.clear(); F.pending.clear(); F.cmd = null; F.tClock = 0; F.sig = ''; S.battery = null; S.jump = null; if (S.view === 'health') $('#faultList').textContent = ''; };
+  window.resetPanels = () => { if (prevReset) prevReset(); F.active.clear(); F.pending.clear(); F.cmd = null; F.tClock = 0; F.simT = null; F.sig = ''; S.battery = null; S.jump = null; if (S.view === 'health') $('#faultList').textContent = ''; };
   setInterval(() => { if (ros.state === 'open') refreshTopics().catch(() => {}); }, 20000);   // notice topics that appear or disappear
 
   VIEWS.health = ['Health', 'Fault detection'];

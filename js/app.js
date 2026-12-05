@@ -825,7 +825,7 @@ const ro = new ResizeObserver(() => { S.dirty = true; });
 
 attachData();
 updatePill(); renderLog();
-const VIEW_ALIAS = { tools: 'publish', nodes: 'params', actions: 'services', speed: 'live' };   // older / friendlier names (Actions now live on Services; the Speed page was removed)
+const VIEW_ALIAS = { nodes: 'params', actions: 'services' };   // friendlier names: #nodes opens Nodes, #actions opens Services (actions are listed there)
 const wantedView = (raw => VIEW_ALIAS[raw] || raw)((location.hash || '').slice(1) || params.get('view') || 'live');   // remembered: setView rewrites the address
 setView(wantedView);
 if (linkedRobot && !params.has('demo')) toast('Connecting to ' + hostOf(cfg.url) + ' from the link you opened.', 4200);

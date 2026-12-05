@@ -50,7 +50,7 @@ You see all of it in one window, and you can click instead of type.
 | Recording and replaying data | Later |
 | Cameras and 3D robot model | Later (the Burger has no camera) |
 | Other robots | Later. The pages read standard ROS 2 data, but are only tested on TurtleBot3 |
-| Running on the robot itself or in the cloud | Studio runs on your computer; the robot stays on your network |
+| A cloud or website version | A website cannot reach a robot on a private network (decision D21). The robot hands out the page itself |
 
 ## Words used in this project
 

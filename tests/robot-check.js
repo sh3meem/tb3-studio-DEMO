@@ -188,7 +188,7 @@ const deg = r => r * 180 / Math.PI;
     check(n >= 200, 'number of points', `${n} (angle ${deg(scan.angle_min).toFixed(0)}° to ${deg(scan.angle_max).toFixed(0)}°, range ${f2(scan.range_min)}–${f2(scan.range_max)} m)`);
     const share = valid.length / Math.max(1, n);
     check(share > 0.5 ? true : share > 0.2 ? null : false, 'real distances', `${valid.length} of ${n} (${(share * 100).toFixed(0)} %), ${empty} with no echo, ${atMin} stuck at range_min`);
-    check(atMin < n * 0.2, 'not stuck at the minimum range', atMin >= n * 0.2 ? `${atMin} points at ${scan.range_min} m: the LiDAR sees itself or is broken (seen on this VM on 23 Nov)` : 'ok');
+    check(atMin < n * 0.2, 'not stuck at the minimum range', atMin >= n * 0.2 ? `${atMin} points at ${scan.range_min} m: the LiDAR sees itself or is broken` : 'ok');
     const sector = (a0, a1) => {             // nearest valid distance between two angles (degrees, 0 = front)
       let best = null;
       rs.forEach((r, i) => {

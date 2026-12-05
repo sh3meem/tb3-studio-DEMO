@@ -11,3 +11,6 @@ tests/reports/
 
 # Older material kept on the developer's computer only
 _archive/
+
+# Python caches (from launch files)
+__pycache__/

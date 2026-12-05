@@ -58,13 +58,13 @@ There is **no build step** and **no package to install**. What you read in the r
 
 ## Privacy and security
 
-- Studio talks **only to the robot address you type**, plus Google Fonts for the typeface. There is no account, no tracking, no analytics, no cost.
+- Studio talks **only to the robot** (the one it was opened from, or the address you type), plus Google Fonts for the typeface. There is no account, no tracking, no analytics, no cost.
 - Studio never puts robot data into the page as HTML (only as text), so a strange topic name or message cannot run code.
 - rosbridge has **no password**. Anyone on your network who can reach port 9090 can control the robot. Use it on a network you trust.
-- Browser rule worth knowing: a page from a website (`https://`) may not open a plain `ws://` connection to a robot on your network (Safari blocks it; Chrome asks for permission first). Opening the downloaded `studio.html` avoids this.
+- Browser rule worth knowing: a page from a website (`https://`) may not open a plain `ws://` connection to a robot on your network (Safari blocks it; Chrome asks for permission first). Opening Studio from the robot (or the downloaded `studio.html`) avoids this.
 
 ## Limits you should know
 
 - Studio listens at a limited rate (for example the LiDAR at a few Hz) so the browser stays smooth. To measure a topic's full rate, use `npm run robot -- ROBOT-IP` or `ros2 topic hz`.
 - The Graph and Nodes pages call rosapi for each node; on a big robot they take a moment.
-- Tested in Chrome and Safari. Tested against the demo robot (`npm test`) and the Gazebo robot (`npm run robot`); the physical robot is the next step (test plan).
+- Used in Chrome and Safari (Mac) and Firefox (Ubuntu). Tested against the demo robot (`npm test`) and the Gazebo robot (`npm run robot`, plus the manual tests in the test plan). A physical TurtleBot3 has not been tested yet.

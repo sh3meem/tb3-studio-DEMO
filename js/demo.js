@@ -114,8 +114,9 @@ class FakeRobotServer {
     this.out({ op: 'publish', topic, msg });
   }
   _pubOdom() {
+    if (!this.fault.pause || !this.clockStamp) this.clockStamp = nowStamp();
+    this._pub('/clock', { clock: this.clockStamp });   // like Gazebo: /clock keeps coming while paused, but its time stands still
     if (this.fault.pause) return;
-    this._pub('/clock', { clock: nowStamp() });
     this._pub('/odom', {
       header: { stamp: this._stamp(), frame_id: 'odom' }, child_frame_id: 'base_footprint',
       pose: { pose: { position: { x: this.x, y: this.y, z: 0 }, orientation: quatFromYaw(this.th) } },

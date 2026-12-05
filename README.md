@@ -2,7 +2,7 @@
 
 A live studio for a **TurtleBot3 running ROS 2**, in your browser. It shows what the robot is doing (its LiDAR, position, topics, services, nodes and health) and lets you drive it with a safety guard. It replaces the terminal commands you would otherwise type to understand your robot.
 
-**Nothing to install on your computer.** TB3 Studio is a ROS 2 package. One command on the robot starts rosbridge and hands out the Studio page; you open `http://ROBOT-IP:8080` in any browser, on a computer or a phone.
+**Nothing to install on your computer.** TB3 Studio is a ROS 2 package: one command on the robot starts rosbridge and hands out the Studio page; you open `http://ROBOT-IP:8080` in any browser on the same network.
 
 ![The TB3 Studio home page](docs/screenshots/home.png)
 
@@ -14,50 +14,51 @@ A live studio for a **TurtleBot3 running ROS 2**, in your browser. It shows what
 
 Double-click `studio.html` in this folder and press **Try the demo robot**: a simulated TurtleBot3 drives around a room inside your browser. No ROS, no robot.
 
-## Connect your TurtleBot3
+## Add it to your TurtleBot3 project
 
 ![How TB3 Studio is connected](docs/diagrams/architecture.svg)
 
-The robot side needs **Ubuntu 24.04 with ROS 2 Jazzy** and the ROBOTIS TurtleBot3 packages (simulation: your Ubuntu machine; real robot: its Raspberry Pi). On a Mac or Windows, run Ubuntu in a virtual machine (for example UTM on a Mac). The home page (**Connect**) has the same steps with copy buttons.
+You need **ROS 2 Jazzy** and **TurtleBot3** already working (on Ubuntu 24.04, or on the robot's Raspberry Pi). New to TurtleBot3? Set it up first with the [ROBOTIS e-manual](https://emanual.robotis.com/docs/en/platform/turtlebot3/quick-start/). The home page (**Connect**) has the same four steps with copy buttons.
 
-**1. Install once**: rosbridge, and TB3 Studio next to TurtleBot3 in your workspace:
+**1. Clone** (once), into the `src` folder of your workspace, next to TurtleBot3:
 
 ```bash
-sudo apt update && sudo apt install -y ros-jazzy-rosbridge-suite
 cd ~/turtlebot3_ws/src
 git clone https://github.com/sh3meem/tb3-studio-DEMO.git
-cd ~/turtlebot3_ws && colcon build --packages-select tb3_studio
+```
+
+**2. Build** (once): rosbridge lets a browser talk to ROS 2, then build only TB3 Studio:
+
+```bash
+sudo apt install -y ros-jazzy-rosbridge-suite
+cd ~/turtlebot3_ws
+colcon build --packages-select tb3_studio
 source install/setup.bash
 ```
 
-TurtleBot3 is in another folder? Use your own workspace instead of `~/turtlebot3_ws`. No TurtleBot3 yet? Follow the [ROBOTIS e-manual](https://emanual.robotis.com/docs/en/platform/turtlebot3/quick-start/) (Jazzy) first.
+Your workspace has another name? Use it instead of `turtlebot3_ws`.
 
-**2. Start the robot and Studio** with one command:
+**3. Run** (every time): your robot as usual in terminal 1, TB3 Studio in terminal 2:
 
 ```bash
-ros2 launch tb3_studio studio.launch.py gazebo:=true      # simulation: Gazebo + rosbridge + Studio
-ros2 launch tb3_studio studio.launch.py bringup:=true     # real robot (on the robot): bringup + rosbridge + Studio
-ros2 launch tb3_studio studio.launch.py                   # the robot already runs: rosbridge + Studio only
+ros2 launch turtlebot3_gazebo turtlebot3_world.launch.py     # terminal 1, simulation (real robot: turtlebot3_bringup robot.launch.py)
+ros2 launch tb3_studio studio.launch.py                      # terminal 2: rosbridge + the Studio page
 ```
 
-It prints the address to open:
+Terminal 2 prints the address:
 
 ```
   TB3 Studio is ready. Open it in a browser on the same network:
       http://192.168.64.2:8080
 ```
 
-**3. Open that address** on any computer or phone on the same network. Studio comes from the robot and connects to it by itself.
+**4. Open** that address in any browser on the same network. Studio comes from the robot and connects to it by itself.
 
-Options: `port:=8081` (another page port), `rosbridge_port:=9091`, `rosbridge:=false` (rosbridge already runs).
+Shortcut: `ros2 launch tb3_studio studio.launch.py gazebo:=true` (or `bringup:=true`) starts the robot too, in one terminal. Options: `port:=8081` (another page port), `rosbridge_port:=9091`, `rosbridge:=false` (rosbridge already runs).
 
-### Without the package
+**Without the package:** start only rosbridge (`ros2 launch rosbridge_server rosbridge_websocket_launch.xml`), double-click `studio.html` in this folder and type the robot's IP.
 
-Start only rosbridge (`ros2 launch rosbridge_server rosbridge_websocket_launch.xml`), double-click `studio.html` in this folder on your computer and type the robot's IP. Tested in Chrome and Safari.
-
-### Why not a website?
-
-A page loaded from a website (`https://`) is not allowed to open a plain connection (`ws://`) to a robot on your home or lab network: Safari blocks it, and newer Chrome asks for permission first. When the robot hands out the page itself, browser and robot are on the same network, so it just works. A website version (for example GitHub Pages) is still good for the home page and the demo robot.
+**Why not a website?** A page from a website (`https://`) may not open a plain `ws://` connection to a robot on your home or lab network: Safari blocks it, and Chrome asks for permission first. When the robot hands out the page, browser and robot are on the same network, so it just works.
 
 ## What it shows
 
@@ -79,20 +80,18 @@ The Drive pad has a **safety guard**: it slows down near obstacles and stops bef
 
 | You see | Try |
 |---|---|
-| `ros2: command not found` | ROS 2 is not loaded in this terminal: `source /opt/ros/jazzy/setup.bash` |
-| Package `rosbridge_server` not found | `sudo apt install ros-jazzy-rosbridge-suite` |
-| Package `turtlebot3_…` not found | Load your workspace: `source ~/turtlebot3_ws/install/setup.bash` |
-| "Disconnected", nothing happens | Is rosbridge running (port 9090)? Is the IP right? Same network? |
-| Package `tb3_studio` not found | Load your workspace: `source ~/turtlebot3_ws/install/setup.bash`, or do step 1 |
-| The address does not open | Is step 2 still running? Same network? A firewall may block it: `sudo ufw allow 8080,9090/tcp` |
-| Port 8080 is busy | Add `port:=8081` to the command |
-| Connected, but no LiDAR | The LiDAR driver is not running, or the Gazebo world is paused |
+| Package `tb3_studio` not found | Load your workspace in that terminal: `source ~/turtlebot3_ws/install/setup.bash` |
+| rosbridge: Address already in use | rosbridge already runs: add `rosbridge:=false` to the Studio command |
+| The address does not open | Is terminal 2 still running? Same network? A firewall may block it: `sudo ufw allow 8080,9090/tcp` |
+| Port 8080 is busy | Add `port:=8081` to the Studio command and open that port |
+| Connected, but no LiDAR | The LiDAR driver is not running, or Gazebo is paused (Health says which) |
 
 ## Project layout
 
 ```
 tb3-studio/           (the ROS 2 package tb3_studio)
 ├── package.xml       the ROS 2 package description
+├── LICENSE           MIT
 ├── CMakeLists.txt    installs the pages, the launch file and the web server (nothing to compile)
 ├── launch/
 │   └── studio.launch.py   starts rosbridge + the Studio page (+ Gazebo or the robot, if asked)
@@ -120,7 +119,7 @@ tb3-studio/           (the ROS 2 package tb3_studio)
 Needs [Node](https://nodejs.org) 18 or newer, Python 3 and Chrome. Not needed to use Studio.
 
 ```bash
-npm test                          # 98 checks: every page on the demo robot, and the package's web server
+npm test                          # 99 checks: every page on the demo robot, and the package's web server
 npm run robot -- 192.168.64.2     # checks a real robot or Gazebo through rosbridge, and saves a report
 ```
 
@@ -137,6 +136,8 @@ npm run robot -- 192.168.64.2     # checks a real robot or Gazebo through rosbri
 
 ## Status
 
-Version 2.5. Built for TurtleBot3 Burger on ROS 2 Jazzy. New in 2.5: TB3 Studio is a ROS 2 package; one launch starts rosbridge and the Studio page, and Studio connects to the robot it came from by itself. Tested against the demo robot (98 checks) and the Gazebo robot (`npm run robot`). TB3 Studio is an independent project, not made by ROBOTIS.
+Version 2.5, built for TurtleBot3 Burger on ROS 2 Jazzy. Tested with the demo robot (`npm test`) and with TurtleBot3 in Gazebo: the robot check gave 41 pass and 0 fail, a paused simulation was reported as a fault, and Studio reconnected by itself after a restart (results in [docs/05-test-plan.md](docs/05-test-plan.md)). A physical TurtleBot3 has not been tested yet. TB3 Studio is an independent project, not made by ROBOTIS.
 
 Source code: https://github.com/sh3meem/tb3-studio-DEMO
+
+Licence: MIT, see [LICENSE](LICENSE). Made by Mohammed Shameem Karuvara Kunnath (sh3meem@gmail.com).

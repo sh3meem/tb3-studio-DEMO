@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TB3 Studio · See what your TurtleBot3 is doing</title>
-<meta name="description" content="TB3 Studio is a live browser studio for TurtleBot3 on ROS 2: its LiDAR, position, topics, nodes and health on one clear screen. Free, no account, nothing to install on the robot but rosbridge.">
+<meta name="description" content="TB3 Studio is a live browser studio for TurtleBot3 on ROS 2: its LiDAR, position, topics, nodes and health on one clear screen. Free, no account: one ROS 2 package on the robot, nothing to install on your computer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -59,7 +59,7 @@
   <section class="hero-l">
     <span class="chip eyebrow"><span class="dot live"></span>Built for TurtleBot3 · ROS 2 Jazzy<span class="ver">v2.5</span></span>
     <h1>See what your TurtleBot3 is&nbsp;doing.</h1>
-    <p class="lead">TB3 Studio is a live studio for TurtleBot3. Its sensors, topics and health, clear on one screen in your browser. Nothing to install on the robot but rosbridge. No account, free.</p>
+    <p class="lead">TB3 Studio is a live studio for TurtleBot3. Its sensors, topics and health, clear on one screen in your browser. One ROS 2 package on the robot, nothing to install on your computer. No account, free.</p>
     <div class="row hero-cta">
       <a class="btn dark lg" href="studio.html">Open Studio <svg class="ico sm"><use href="#i-arrow"/></svg></a>
       <a class="btn lg" href="studio.html?demo=1">Try the demo robot</a>
@@ -675,7 +675,7 @@ source install/setup.bash</code></div>
     <div class="faq">
       <details class="glass"><summary>Do I need to install anything?</summary><p>On your computer, nothing: Studio opens in your browser from the robot's address. On the robot side, the <code>tb3_studio</code> ROS 2 package and rosbridge (steps 1 and 2 of Connect). TB3 Studio does not change the robot's own software.</p></details>
       <details class="glass"><summary>I have never used ROS 2. Where do I start?</summary><p>Try the demo robot first, nothing to install. When you want the real thing, install ROS 2 Jazzy and TurtleBot3 with the <a href="https://emanual.robotis.com/docs/en/platform/turtlebot3/quick-start/" target="_blank" rel="noopener">ROBOTIS e-manual</a> (Gazebo simulation is fine), then follow <a href="#connect">Connect</a>. On a Mac or Windows, run Ubuntu 24.04 in a virtual machine.</p></details>
-      <details class="glass"><summary>Can I use it on a phone or tablet?</summary><p>Yes. Open the robot's address (<code>http://ROBOT-IP:8080</code>) on the phone, on the same network. The drive pad works with touch.</p></details>
+      <details class="glass"><summary>Can I use it on a phone or tablet?</summary><p>Yes. Open the robot's address (<code>http://ROBOT-IP:8080</code>) on the phone, on the same network. The drive pad works with touch. A robot in a virtual machine (Gazebo on your Mac or PC) can only be reached from that computer.</p></details>
       <details class="glass"><summary>Can I use Studio without installing the package?</summary><p>Yes. Start only rosbridge (<code>ros2 launch rosbridge_server rosbridge_websocket_launch.xml</code>), download this project, double-click <code>studio.html</code> on your computer and type the robot's IP.</p></details>
       <details class="glass"><summary>Why does Studio come from the robot, and not from a website?</summary><p>A page on a website (https://) is not allowed to talk to a robot on your home or lab network: Safari blocks it, and Chrome asks for permission first. When the robot hands out the page itself, browser and robot are on the same network and everything just works. This website is for reading and the demo.</p></details>
       <details class="glass"><summary>Does it work with other robots?</summary><p>TB3 Studio is made for TurtleBot3 Burger. Topics, Publish, Services, Nodes and Graph read standard ROS 2 data, so they also work on other ROS 2 robots.</p></details>
@@ -687,7 +687,7 @@ source install/setup.bash</code></div>
   <!-- ============ Final call ============ -->
   <section class="final glass">
     <h2>Open your TurtleBot3 in TB3 Studio.</h2>
-    <p>Start rosbridge, open Studio, type one address.</p>
+    <p>Clone, build, run, open: four steps, then everything your robot does on one screen.</p>
     <div class="row">
       <a class="btn dark lg" href="studio.html">Open Studio <svg class="ico sm"><use href="#i-arrow"/></svg></a>
       <a class="btn lg" href="studio.html?demo=1">Try the demo robot</a>
@@ -699,7 +699,7 @@ source install/setup.bash</code></div>
   <div class="lf-top">
     <div class="lf-brand">
       <a class="lbrand" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg><span>TB3 Studio</span></a>
-      <p>A live studio for TurtleBot3 on ROS 2. Free, runs on your computer, nothing to install on the robot but rosbridge.</p>
+      <p>A live studio for TurtleBot3 on ROS 2. Free and open source (MIT). Runs in your browser, served by one ROS 2 package on the robot.</p>
       <span class="chip">Version 2.5</span>
     </div>
     <nav aria-label="Product"><h4>Product</h4><a href="studio.html">Open Studio</a><a href="studio.html?demo=1">Demo robot</a><a href="#studio">Features</a></nav>

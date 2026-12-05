@@ -210,10 +210,12 @@ const section = t => console.log('\n' + t);
     check('a broken LiDAR is detected', !/All checks passing/.test(await text('#healthHero')) && /LiDAR/i.test(await ev(`document.querySelector('#view-health').innerText`)));
     await ev(`ros.sock.server.inject('clear')`); await sleep(6000);
     check('the fault clears when the cause is gone', /All checks passing/.test(await text('#healthHero')), await text('#healthHero'));
+    await ev(`ros.sock.server.inject('pause')`); await sleep(5500);
+    check('a paused simulation is named as paused (/clock still arrives, but its time stands still)', /No data from the robot/.test(await ev(`document.querySelector('#view-health').innerText`)) && /simulation time \(\/clock\) has stopped too/.test(await ev(`document.querySelector('#view-health').innerText`)));
+    await ev(`ros.sock.server.inject('clear')`); await sleep(6000);
+    check('it clears after the simulation runs again', /All checks passing/.test(await text('#healthHero')), await text('#healthHero'));
 
-    section('11. Link delay (the Speed page was removed)');
-    check('the Speed page is gone', (await ev(`!document.querySelector('[data-view="speed"], #view-speed')`)) === true);
-    check('old #speed links open the Live page', (await ev('VIEW_ALIAS.speed')) === 'live');
+    section('11. Link delay');
     check('the round trip to rosbridge is still measured for the top bar', typeof (await ev('S.lat')) === 'number');
 
     section('12. Studio at phone widths (no sideways scrolling)');
@@ -249,6 +251,7 @@ async function packageChecks() {
   const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
   const pkg = read('package.xml'), cmake = read('CMakeLists.txt'), launchPy = read('launch/studio.launch.py');
   const version = JSON.parse(read('package.json')).version;
+  check('licence: MIT in LICENSE, package.xml and package.json, with a real maintainer email', /^MIT License/.test(read('LICENSE')) && /<license>MIT<\/license>/.test(pkg) && /<maintainer email="[^"@]+@(?!example\.com)[^"]+">/.test(pkg) && JSON.parse(read('package.json')).license === 'MIT');
   check('package.xml: the package is called tb3_studio, same version as package.json', /<name>tb3_studio<\/name>/.test(pkg) && pkg.includes(`<version>${version}</version>`) && /<exec_depend>rosbridge_server<\/exec_depend>/.test(pkg));
   check('CMakeLists installs the pages, css/, js/, the launch file and the web server', ['index.html studio.html', 'DIRECTORY css js', 'DIRECTORY launch', 'PROGRAMS scripts/tb3_studio_web'].every(s => cmake.includes(s)));
   check('the launch file starts rosbridge and the Studio page (Gazebo and bringup optional)', ['rosbridge_websocket_launch.xml', "executable='tb3_studio_web'", "'gazebo'", "'bringup'", 'turtlebot3_world.launch.py'].every(s => launchPy.includes(s)));
