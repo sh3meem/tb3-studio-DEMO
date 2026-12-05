@@ -15,7 +15,7 @@ Options (name:=value):
 import os
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, GroupAction, IncludeLaunchDescription
 from launch.conditions import IfCondition
 from launch.launch_description_sources import AnyLaunchDescriptionSource, PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
@@ -30,9 +30,12 @@ def generate_launch_description():
     port = LaunchConfiguration('port')
     rosbridge_port = LaunchConfiguration('rosbridge_port')
 
-    def included(package, launch_file, source=PythonLaunchDescriptionSource, **kwargs):
-        return IncludeLaunchDescription(
-            source(PathJoinSubstitution([FindPackageShare(package), 'launch', launch_file])), **kwargs)
+    def included(package, launch_file, condition, source=PythonLaunchDescriptionSource, arguments=None):
+        # Scoped group: an included file's arguments stay inside it. Without this,
+        # rosbridge's own "port" (9090) would replace our "port" (8080).
+        return GroupAction([IncludeLaunchDescription(
+            source(PathJoinSubstitution([FindPackageShare(package), 'launch', launch_file])),
+            launch_arguments=(arguments or {}).items())], scoped=True, condition=condition)
 
     return LaunchDescription([
         DeclareLaunchArgument('gazebo', default_value='false',
@@ -48,14 +51,14 @@ def generate_launch_description():
 
         # The robot: simulation or the real one (both optional)
         included('turtlebot3_gazebo', 'turtlebot3_world.launch.py',
-                 condition=IfCondition(LaunchConfiguration('gazebo'))),
+                 IfCondition(LaunchConfiguration('gazebo'))),
         included('turtlebot3_bringup', 'robot.launch.py',
-                 condition=IfCondition(LaunchConfiguration('bringup'))),
+                 IfCondition(LaunchConfiguration('bringup'))),
 
         # rosbridge: lets the browser talk to ROS 2
-        included('rosbridge_server', 'rosbridge_websocket_launch.xml', source=AnyLaunchDescriptionSource,
-                 launch_arguments={'port': rosbridge_port}.items(),
-                 condition=IfCondition(LaunchConfiguration('rosbridge'))),
+        included('rosbridge_server', 'rosbridge_websocket_launch.xml',
+                 IfCondition(LaunchConfiguration('rosbridge')),
+                 source=AnyLaunchDescriptionSource, arguments={'port': rosbridge_port}),
 
         # The Studio page
         Node(package='tb3_studio', executable='tb3_studio_web', name='tb3_studio_web', output='screen',

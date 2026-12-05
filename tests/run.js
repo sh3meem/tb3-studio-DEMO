@@ -251,6 +251,7 @@ async function packageChecks() {
   check('package.xml: the package is called tb3_studio, same version as package.json', /<name>tb3_studio<\/name>/.test(pkg) && pkg.includes(`<version>${version}</version>`) && /<exec_depend>rosbridge_server<\/exec_depend>/.test(pkg));
   check('CMakeLists installs the pages, css/, js/, the launch file and the web server', ['index.html studio.html', 'DIRECTORY css js', 'DIRECTORY launch', 'PROGRAMS scripts/tb3_studio_web'].every(s => cmake.includes(s)));
   check('the launch file starts rosbridge and the Studio page (Gazebo and bringup optional)', ['rosbridge_websocket_launch.xml', "executable='tb3_studio_web'", "'gazebo'", "'bringup'", 'turtlebot3_world.launch.py'].every(s => launchPy.includes(s)));
+  check('included launch files are boxed (scoped), so rosbridge\'s "port" cannot change the Studio page port', launchPy.includes('GroupAction([IncludeLaunchDescription(') && launchPy.includes('scoped=True') && (launchPy.match(/IncludeLaunchDescription\(/g) || []).length === 1);
   check('the web server is executable', (fs.statSync(path.join(ROOT, 'scripts/tb3_studio_web')).mode & 0o111) !== 0);
 
   const { spawn } = require('child_process');
