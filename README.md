@@ -120,7 +120,7 @@ tb3-studio/           (the ROS 2 package tb3_studio)
 Needs [Node](https://nodejs.org) 18 or newer, Python 3 and Chrome. Not needed to use Studio.
 
 ```bash
-npm test                          # 96 checks: every page on the demo robot, and the package's web server
+npm test                          # 98 checks: every page on the demo robot, and the package's web server
 npm run robot -- 192.168.64.2     # checks a real robot or Gazebo through rosbridge, and saves a report
 ```
 
@@ -137,6 +137,6 @@ npm run robot -- 192.168.64.2     # checks a real robot or Gazebo through rosbri
 
 ## Status
 
-Version 2.5. Built for TurtleBot3 Burger on ROS 2 Jazzy. New in 2.5: TB3 Studio is a ROS 2 package; one launch starts rosbridge and the Studio page, and Studio connects to the robot it came from by itself. Tested against the demo robot (96 checks) and the Gazebo robot (`npm run robot`). TB3 Studio is an independent project, not made by ROBOTIS.
+Version 2.5. Built for TurtleBot3 Burger on ROS 2 Jazzy. New in 2.5: TB3 Studio is a ROS 2 package; one launch starts rosbridge and the Studio page, and Studio connects to the robot it came from by itself. Tested against the demo robot (98 checks) and the Gazebo robot (`npm run robot`). TB3 Studio is an independent project, not made by ROBOTIS.
 
 Source code: https://github.com/sh3meem/tb3-studio-DEMO

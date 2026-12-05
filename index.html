@@ -583,8 +583,8 @@
   <section class="block" id="connect">
     <div class="block-head">
       <span class="kicker"><em>05</em>Connect</span>
-      <h2>Connect your TurtleBot3.</h2>
-      <p>Install once, then one command on the robot side. Open the address it prints on any computer or phone. Nothing to install on your computer.</p>
+      <h2>Add TB3 Studio to your project.</h2>
+      <p>You already have ROS 2 Jazzy and TurtleBot3. Four steps: <b>clone, build, run, open</b>. Nothing to install on your computer.</p>
     </div>
 
     <div class="mode" role="tablist" aria-label="Which robot do you have?">
@@ -597,91 +597,71 @@
         <li class="glass">
           <span class="cnum">1</span>
           <div>
-            <h3>Install TB3 Studio <span class="once-tag">Once</span></h3>
-            <p>TB3 Studio is a ROS 2 package. Put it next to TurtleBot3 <span class="only-sim">on your Ubuntu machine</span><span class="only-real">on the robot (log in with <code>ssh ubuntu@ROBOT-IP</code>)</span>, together with rosbridge, which lets a browser talk to ROS 2:</p>
-            <div class="cmd"><div class="cmd-head"><span class="where"><span class="only-sim">On Ubuntu</span><span class="only-real">On the robot</span></span><span class="what">rosbridge + TB3 Studio</span><button class="btn sm" data-copy="c1"><svg class="ico sm"><use href="#i-copy"/></svg>Copy</button></div><code id="c1">sudo apt update &amp;&amp; sudo apt install -y ros-jazzy-rosbridge-suite
-cd ~/turtlebot3_ws/src
-git clone https://github.com/sh3meem/tb3-studio-DEMO.git
-cd ~/turtlebot3_ws &amp;&amp; colcon build --packages-select tb3_studio
-source install/setup.bash</code></div>
-            <p class="see"><svg class="ico sm"><use href="#i-check"/></svg><span>You should see: the build ends with <code>Summary: 1 package finished</code>.</span></p>
-            <p class="hint-line"><b>TurtleBot3 is in another folder?</b> Use your own workspace instead of <code>~/turtlebot3_ws</code> in both places.</p>
-            <details class="fresh only-sim">
-              <summary>No TurtleBot3 on Ubuntu yet? Set it up from zero</summary>
-              <p>You need <b>Ubuntu 24.04 with ROS 2 Jazzy</b> (<a href="https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html" target="_blank" rel="noopener">install guide</a>). On a Mac or Windows, run Ubuntu in a virtual machine (for example UTM on a Mac). These are the steps from the <a href="https://emanual.robotis.com/docs/en/platform/turtlebot3/quick-start/" target="_blank" rel="noopener">ROBOTIS e-manual</a>. Do them before the box above:</p>
-              <div class="cmd"><div class="cmd-head"><span class="where">On Ubuntu</span><span class="what">a. Gazebo and the tools TurtleBot3 uses</span><button class="btn sm" data-copy="s1a"><svg class="ico sm"><use href="#i-copy"/></svg>Copy</button></div><code id="s1a">sudo apt update
-sudo apt install -y git python3-colcon-common-extensions \
-  ros-jazzy-ros-gz ros-jazzy-cartographer ros-jazzy-cartographer-ros \
-  ros-jazzy-navigation2 ros-jazzy-nav2-bringup</code></div>
-              <div class="cmd"><div class="cmd-head"><span class="where">On Ubuntu</span><span class="what">b. TurtleBot3 and its simulation, from ROBOTIS</span><button class="btn sm" data-copy="s1b"><svg class="ico sm"><use href="#i-copy"/></svg>Copy</button></div><code id="s1b">mkdir -p ~/turtlebot3_ws/src &amp;&amp; cd ~/turtlebot3_ws/src
-git clone -b jazzy https://github.com/ROBOTIS-GIT/DynamixelSDK.git
-git clone -b jazzy https://github.com/ROBOTIS-GIT/turtlebot3_msgs.git
-git clone -b jazzy https://github.com/ROBOTIS-GIT/turtlebot3.git
-git clone -b jazzy https://github.com/ROBOTIS-GIT/turtlebot3_simulations.git
-cd ~/turtlebot3_ws
-source /opt/ros/jazzy/setup.bash
-colcon build --symlink-install</code></div>
-              <div class="cmd"><div class="cmd-head"><span class="where">On Ubuntu</span><span class="what">c. Load ROS 2 and TurtleBot3 in every new terminal</span><button class="btn sm" data-copy="s1c"><svg class="ico sm"><use href="#i-copy"/></svg>Copy</button></div><code id="s1c">echo 'source /opt/ros/jazzy/setup.bash' &gt;&gt; ~/.bashrc
-echo 'source ~/turtlebot3_ws/install/setup.bash' &gt;&gt; ~/.bashrc
-echo 'export TURTLEBOT3_MODEL=burger' &gt;&gt; ~/.bashrc
-source ~/.bashrc</code></div>
-            </details>
-            <p class="only-real fresh-note">No ROS 2 on the robot yet? Set up its Raspberry Pi first with the <a href="https://emanual.robotis.com/docs/en/platform/turtlebot3/sbc_setup/" target="_blank" rel="noopener">ROBOTIS e-manual (SBC setup, Jazzy)</a>.</p>
+            <h3>Clone <span class="once-tag">Once</span></h3>
+            <p>Into the <code>src</code> folder of your workspace, next to TurtleBot3<span class="only-real">. On the robot: log in first with <code>ssh ubuntu@ROBOT-IP</code></span>.</p>
+            <div class="cmd"><div class="cmd-head"><span class="where"><span class="only-sim">On Ubuntu</span><span class="only-real">On the robot</span></span><button class="btn sm" data-copy="c1"><svg class="ico sm"><use href="#i-copy"/></svg>Copy</button></div><code id="c1">cd ~/turtlebot3_ws/src
+git clone https://github.com/sh3meem/tb3-studio-DEMO.git</code></div>
+            <p class="hint-line">Your workspace has another name? Use it instead of <code>turtlebot3_ws</code>, here and in step 2.</p>
           </div>
         </li>
         <li class="glass">
           <span class="cnum">2</span>
           <div>
-            <h3>Start the robot and Studio</h3>
-            <p class="only-sim">One command starts Gazebo, rosbridge and Studio together:</p>
-            <p class="only-real">Log in to the robot. One command starts the robot, rosbridge and Studio together:</p>
-            <div class="only-sim"><div class="cmd"><div class="cmd-head"><span class="where">On Ubuntu</span><span class="what">One terminal</span><button class="btn sm" data-copy="s2"><svg class="ico sm"><use href="#i-copy"/></svg>Copy</button></div><code id="s2">ros2 launch tb3_studio studio.launch.py gazebo:=true</code></div></div>
-            <div class="only-real"><div class="cmd"><div class="cmd-head"><span class="where">On the robot</span><span class="what">One terminal</span><button class="btn sm" data-copy="r2"><svg class="ico sm"><use href="#i-copy"/></svg>Copy</button></div><code id="r2">ros2 launch tb3_studio studio.launch.py bringup:=true</code></div></div>
-            <p class="see"><svg class="ico sm"><use href="#i-check"/></svg><span>You should see: <code>TB3 Studio is ready. Open it in a browser … http://192.168.64.2:8080</code><span class="only-sim">, and Gazebo with the TurtleBot3 among the pillars</span>.</span></p>
-            <p class="hint-line"><b>The robot is already running?</b> Leave out <code class="only-sim">gazebo:=true</code><code class="only-real">bringup:=true</code>: then the command starts only rosbridge and Studio. <b>Package not found?</b> Run <code>source ~/turtlebot3_ws/install/setup.bash</code> first.</p>
+            <h3>Build <span class="once-tag">Once</span></h3>
+            <p>Installs rosbridge (lets a browser talk to ROS 2) and builds only TB3 Studio.</p>
+            <div class="cmd"><div class="cmd-head"><span class="where"><span class="only-sim">On Ubuntu</span><span class="only-real">On the robot</span></span><button class="btn sm" data-copy="c2"><svg class="ico sm"><use href="#i-copy"/></svg>Copy</button></div><code id="c2">sudo apt install -y ros-jazzy-rosbridge-suite
+cd ~/turtlebot3_ws
+colcon build --packages-select tb3_studio
+source install/setup.bash</code></div>
+            <p class="see"><svg class="ico sm"><use href="#i-check"/></svg><span>Ends with <code>Summary: 1 package finished</code></span></p>
           </div>
         </li>
         <li class="glass">
           <span class="cnum">3</span>
           <div>
-            <h3>Open the address</h3>
-            <p>On any computer or phone on the same network, open the address the command printed, for example <code>http://192.168.64.2:8080</code>. Studio comes from the robot and connects to it by itself. Or type the IP in the box on this page.</p>
-            <p class="see"><svg class="ico sm"><use href="#i-check"/></svg><span>You should see: <b>Connected</b>, and the robot and its LiDAR on the Live page.</span></p>
+            <h3>Run <span class="once-tag every">Every time</span></h3>
+            <p>Your robot as usual in one terminal, Studio in a second one.</p>
+            <div class="only-sim"><div class="cmd"><div class="cmd-head"><span class="where">Terminal 1</span><span class="what">your robot</span><button class="btn sm" data-copy="t1"><svg class="ico sm"><use href="#i-copy"/></svg>Copy</button></div><code id="t1">ros2 launch turtlebot3_gazebo turtlebot3_world.launch.py</code></div></div>
+            <div class="only-real"><div class="cmd"><div class="cmd-head"><span class="where">Terminal 1</span><span class="what">your robot</span><button class="btn sm" data-copy="t1r"><svg class="ico sm"><use href="#i-copy"/></svg>Copy</button></div><code id="t1r">ros2 launch turtlebot3_bringup robot.launch.py</code></div></div>
+            <div class="cmd"><div class="cmd-head"><span class="where">Terminal 2</span><span class="what">TB3 Studio</span><button class="btn sm" data-copy="s2"><svg class="ico sm"><use href="#i-copy"/></svg>Copy</button></div><code id="s2">ros2 launch tb3_studio studio.launch.py</code></div>
+            <p class="see"><svg class="ico sm"><use href="#i-check"/></svg><span>Terminal 2 prints the address, like <code>http://192.168.64.2:8080</code></span></p>
+          </div>
+        </li>
+        <li class="glass">
+          <span class="cnum">4</span>
+          <div>
+            <h3>Open <span class="once-tag every">Every time</span></h3>
+            <p>Open that address in a browser on the same network, or type the IP in the box. Studio connects by itself.</p>
+            <p class="see"><svg class="ico sm"><use href="#i-check"/></svg><span><b>Connected</b>, and your robot on the Live page</span></p>
           </div>
         </li>
       </ol>
 
       <aside class="cdetails glass">
-        <h3>Connection details</h3>
-        <dl>
-          <div><dt>Studio</dt><dd><code>http://ROBOT-IP:8080</code></dd></div>
-          <div><dt>rosbridge</dt><dd><code>ws://ROBOT-IP:9090</code>, filled in by itself</dd></div>
-          <div><dt>Find the IP</dt><dd>printed by the command, or <code>hostname -I</code></dd></div>
-          <div><dt>Robot side</dt><dd>Ubuntu 24.04, ROS 2 Jazzy, TurtleBot3</dd></div>
-          <div><dt>Your computer</dt><dd>nothing to install, any browser; phones too</dd></div>
-          <div><dt>Network</dt><dd>your computer and the robot on the same network</dd></div>
-        </dl>
         <form class="quick" id="quickForm" novalidate>
           <label for="quickUrl">Open your robot's Studio</label>
           <div class="quick-row">
             <input id="quickUrl" type="text" spellcheck="false" autocomplete="off" placeholder="192.168.64.2">
             <button class="btn dark" type="submit">Open</button>
           </div>
-          <p class="hint" id="quickNote">Type the robot's IP. Step 2 must be running.</p>
+          <p class="hint" id="quickNote">Type the robot's IP. Step 3 must be running.</p>
         </form>
-        <p class="no-robot">No robot and no Ubuntu yet? <a href="studio.html?demo=1">Try the demo robot</a> in your browser first.</p>
+        <dl>
+          <div><dt>Studio</dt><dd><code>http://ROBOT-IP:8080</code></dd></div>
+          <div><dt>rosbridge</dt><dd><code>ws://ROBOT-IP:9090</code>, automatic</dd></div>
+          <div><dt>Network</dt><dd>browser and robot on the same network</dd></div>
+        </dl>
+        <p class="no-robot">No TurtleBot3 yet? Set it up with the <a href="https://emanual.robotis.com/docs/en/platform/turtlebot3/quick-start/" target="_blank" rel="noopener">ROBOTIS e-manual</a>, or <a href="studio.html?demo=1">try the demo robot</a>.</p>
       </aside>
     </div>
 
     <div class="trouble glass">
       <h3>If something does not work</h3>
       <div class="tgrid">
-        <div><b><code>ros2: command not found</code></b><p>ROS 2 is not loaded in this terminal. Run <code>source /opt/ros/jazzy/setup.bash</code>.</p></div>
-        <div><b>Package <code>tb3_studio</code> not found</b><p>Load your workspace: <code>source ~/turtlebot3_ws/install/setup.bash</code>, or do step 1.</p></div>
-        <div><b>Package <code>rosbridge_server</code> not found</b><p>Install it: <code>sudo apt install ros-jazzy-rosbridge-suite</code>.</p></div>
-        <div><b>The address does not open</b><p>Is the command from step 2 still running? Same network? A firewall may block port 8080 (<code>sudo ufw allow 8080,9090/tcp</code>).</p></div>
-        <div><b>Port 8080 is busy</b><p>Add <code>port:=8081</code> to the command and open that port instead.</p></div>
-        <div><b>Connected, but no LiDAR</b><p>The LiDAR driver is not running, or the Gazebo world is paused.</p></div>
+        <div><b>Package <code>tb3_studio</code> not found</b><p>Run <code>source ~/turtlebot3_ws/install/setup.bash</code> in that terminal.</p></div>
+        <div><b>rosbridge: Address already in use</b><p>rosbridge already runs. Add <code>rosbridge:=false</code> to the Studio command.</p></div>
+        <div><b>The address does not open</b><p>Is terminal 2 still running? Same network? Firewall: <code>sudo ufw allow 8080,9090/tcp</code>.</p></div>
+        <div><b>Port 8080 is busy</b><p>Add <code>port:=8081</code> to the Studio command and open that port.</p></div>
       </div>
     </div>
   </section>
@@ -693,8 +673,8 @@ source ~/.bashrc</code></div>
       <h2>Questions people ask.</h2>
     </div>
     <div class="faq">
-      <details class="glass"><summary>Do I need to install anything?</summary><p>On your computer, nothing: Studio opens in your browser from the robot's address. On the robot side, the <code>tb3_studio</code> ROS 2 package and rosbridge (step 1 of Connect). TB3 Studio does not change the robot's own software.</p></details>
-      <details class="glass"><summary>I have never used ROS 2. Where do I start?</summary><p>Try the demo robot first, nothing to install. When you want the real thing, choose <b>Simulation (Gazebo)</b> under <a href="#connect">Connect</a> and open "No TurtleBot3 on Ubuntu yet?" in step 1. On a Mac or Windows, run Ubuntu 24.04 in a virtual machine.</p></details>
+      <details class="glass"><summary>Do I need to install anything?</summary><p>On your computer, nothing: Studio opens in your browser from the robot's address. On the robot side, the <code>tb3_studio</code> ROS 2 package and rosbridge (steps 1 and 2 of Connect). TB3 Studio does not change the robot's own software.</p></details>
+      <details class="glass"><summary>I have never used ROS 2. Where do I start?</summary><p>Try the demo robot first, nothing to install. When you want the real thing, install ROS 2 Jazzy and TurtleBot3 with the <a href="https://emanual.robotis.com/docs/en/platform/turtlebot3/quick-start/" target="_blank" rel="noopener">ROBOTIS e-manual</a> (Gazebo simulation is fine), then follow <a href="#connect">Connect</a>. On a Mac or Windows, run Ubuntu 24.04 in a virtual machine.</p></details>
       <details class="glass"><summary>Can I use it on a phone or tablet?</summary><p>Yes. Open the robot's address (<code>http://ROBOT-IP:8080</code>) on the phone, on the same network. The drive pad works with touch.</p></details>
       <details class="glass"><summary>Can I use Studio without installing the package?</summary><p>Yes. Start only rosbridge (<code>ros2 launch rosbridge_server rosbridge_websocket_launch.xml</code>), download this project, double-click <code>studio.html</code> on your computer and type the robot's IP.</p></details>
       <details class="glass"><summary>Why does Studio come from the robot, and not from a website?</summary><p>A page on a website (https://) is not allowed to talk to a robot on your home or lab network: Safari blocks it, and Chrome asks for permission first. When the robot hands out the page itself, browser and robot are on the same network and everything just works. This website is for reading and the demo.</p></details>
