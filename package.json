@@ -1,0 +1,14 @@
+{
+  "name": "tb3-studio",
+  "version": "2.5.0",
+  "description": "TB3 Studio: a live browser studio for a TurtleBot3 on ROS 2. Open studio.html; Node is only needed for the tests.",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node tests/run.js",
+    "robot": "node tests/robot-check.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

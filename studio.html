@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio · TB3 Studio</title>
+<meta name="description" content="A live browser studio for a TurtleBot3 running ROS 2: topics, services, nodes, health and driving.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2715%27 fill=%27%2314171C%27/%3E%3Cpath d=%27M16 7.5l2 6.5 6.5 2-6.5 2-2 6.5-2-6.5-6.5-2 6.5-2z%27 fill=%27%23FF5A36%27/%3E%3Cpath d=%27M23.4 7.2a11.5 11.5 0 0 1 0 17.6%27 fill=%27none%27 stroke=%27%23fff%27 stroke-opacity=%27.55%27 stroke-width=%271.6%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/studio.css">
+</head>
+<body>
+
+<!-- Icons: one <symbol> each, reused with <use href="#i-name"> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="logo" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#14171C"/><path d="M16 7.5l2 6.5 6.5 2-6.5 2-2 6.5-2-6.5-6.5-2 6.5-2z" fill="#FF5A36"/><path d="M23.4 7.2a11.5 11.5 0 0 1 0 17.6" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-live" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+    <symbol id="i-topics" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-center" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A1.5 1.5 0 0 1 6.5 5H15"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-pose" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7l3.2 8.5L12 13.6 8.8 15.5z"/></symbol>
+    <symbol id="i-drive" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="8" rx="3"/><circle cx="8" cy="18" r="1.6"/><circle cx="16" cy="18" r="1.6"/><path d="M9 9V6.5h6V9"/></symbol>
+    <symbol id="i-speed" viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 5-8 4 5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.4-3 7.8-7 9.5-4-1.7-7-5.1-7-9.5V6z"/></symbol>
+    <symbol id="i-log" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="3"/><path d="M8.5 9.5h7M8.5 12.5h7M8.5 15.5h4"/></symbol>
+    <symbol id="i-tools" viewBox="0 0 24 24"><path d="M4 12h12"/><path d="M12 7l5 5-5 5"/><path d="M20 5v14"/></symbol>
+    <symbol id="i-graph" viewBox="0 0 24 24"><circle cx="5.5" cy="6" r="2.2"/><circle cx="5.5" cy="18" r="2.2"/><circle cx="18.5" cy="12" r="2.2"/><path d="M7.5 6.6l9 4.4M7.5 17.4l9-4.4"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></symbol>
+    <symbol id="i-battery" viewBox="0 0 24 24"><rect x="3.5" y="8" width="15" height="8.5" rx="2.4"/><path d="M21 11v2.5"/><path d="M7 12.2h5"/></symbol>
+    <symbol id="i-services" viewBox="0 0 24 24"><path d="M5 8h13M14.5 4.5L18 8l-3.5 3.5"/><path d="M19 16H6M9.5 12.5L6 16l3.5 3.5"/></symbol>
+    <symbol id="i-nodes" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></symbol>
+    <symbol id="i-publish" viewBox="0 0 24 24"><path d="M4 12l16-7-6 15-2.5-6.5z"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- ============ Sidebar: every page, in three groups ============ -->
+  <nav class="rail glass" aria-label="Pages">
+    <a class="brand" href="index.html" title="TB3 Studio home"><svg aria-hidden="true"><use href="#logo"/></svg><span class="brand-name">TB3 Studio</span></a>
+    <div class="rail-group"><span class="rail-head">Robot</span>
+      <button class="rail-btn" data-view="live" aria-label="Live" title="Live: the robot, its sensors and driving"><svg class="ico"><use href="#i-live"/></svg><span class="rail-label">Live</span></button>
+      <button class="rail-btn" data-view="health" aria-label="Health" title="Health: automatic fault detection"><svg class="ico"><use href="#i-pulse"/></svg><span class="rail-label">Health</span></button>
+    </div>
+    <div class="rail-group"><span class="rail-head">Channels</span>
+      <button class="rail-btn" data-view="topics" aria-label="Topics" title="Topics: data the robot publishes"><svg class="ico"><use href="#i-topics"/></svg><span class="rail-label">Topics</span></button>
+      <button class="rail-btn" data-view="publish" aria-label="Publish" title="Publish: send a message to a topic"><svg class="ico"><use href="#i-publish"/></svg><span class="rail-label">Publish</span></button>
+      <button class="rail-btn" data-view="services" aria-label="Services" title="Services: ask the robot to do something"><svg class="ico"><use href="#i-services"/></svg><span class="rail-label">Services</span></button>
+    </div>
+    <div class="rail-group"><span class="rail-head">ROS 2 system</span>
+      <button class="rail-btn" data-view="params" aria-label="Nodes" title="Nodes and their parameters"><svg class="ico"><use href="#i-nodes"/></svg><span class="rail-label">Nodes</span></button>
+      <button class="rail-btn" data-view="graph" aria-label="Graph" title="Graph: which node talks to which topic"><svg class="ico"><use href="#i-graph"/></svg><span class="rail-label">Graph</span></button>
+    </div>
+    <span class="grow"></span>
+    <button class="rail-btn" id="settingsBtn" aria-label="Settings" title="Settings"><svg class="ico"><use href="#i-settings"/></svg><span class="rail-label">Settings</span></button>
+  </nav>
+
+  <div class="main">
+
+    <!-- ============ Top bar ============ -->
+    <header class="topbar">
+      <div>
+        <h1 id="viewTitle">Live</h1>
+        <p class="sub" id="viewSub">TurtleBot3 Burger · ROS 2 Jazzy</p>
+      </div>
+      <div class="topbar-right">
+        <button class="pill health" id="healthPill" data-state="idle" aria-label="Robot health: open the Health view"><span class="dot"></span><span id="healthText">Health</span></button>
+        <div class="pill" id="connPill" data-state="off" role="status" aria-live="polite">
+          <span class="dot"></span><span id="connText">Disconnected</span><span class="meta" id="connMeta"></span>
+        </div>
+        <button class="btn dark" id="connectBtn">Connect</button>
+      </div>
+    </header>
+
+    <!-- ============ LIVE ============ -->
+    <section class="view live" id="view-live">
+
+      <article class="card scene glass" aria-label="LiDAR scene">
+        <canvas id="sceneCanvas"></canvas>
+
+        <div class="scene-head">
+          <h2 class="hero" id="heroState">Not connected</h2>
+          <p class="hero-sub" id="heroSub">Type the robot's IP below, or try the demo robot.</p>
+        </div>
+
+        <div class="scene-tools">
+          <div class="seg" role="tablist" aria-label="Scene mode">
+            <button role="tab" data-mode="robot" aria-selected="true">Robot view</button>
+            <button role="tab" data-mode="world" aria-selected="false">World view</button>
+          </div>
+        </div>
+
+        <div class="scene-foot">
+          <div class="chips">
+            <span class="chip" id="chipPoints">– points</span>
+            <span class="chip" id="chipRate">– Hz</span>
+            <span class="chip" id="chipRange">range –</span>
+          </div>
+          <div class="round-group">
+            <button class="round" id="zoomOut" aria-label="Zoom out"><svg class="ico"><use href="#i-minus"/></svg></button>
+            <button class="round" id="zoomIn" aria-label="Zoom in"><svg class="ico"><use href="#i-plus"/></svg></button>
+            <button class="round" id="recenter" aria-label="Reset view" title="Reset view"><svg class="ico"><use href="#i-center"/></svg></button>
+          </div>
+        </div>
+
+        <div class="empty" id="sceneEmpty">
+          <h3>Connect to your robot</h3>
+          <p>Start the robot (or Gazebo) and rosbridge, then type the robot's IP. Find it with <code>hostname -I</code>.</p>
+          <form class="empty-form" id="emptyForm" novalidate>
+            <input class="txt" id="emptyUrl" type="text" spellcheck="false" autocomplete="off" placeholder="192.168.64.2" aria-label="Robot IP address">
+            <button class="btn dark" type="submit" id="emptyConnect">Connect</button>
+          </form>
+          <p class="empty-or">No robot handy? <button class="linkbtn" type="button" id="emptyDemo">Try the demo robot</button></p>
+        </div>
+      </article>
+
+      <article class="card pose glass">
+        <header class="card-h"><span class="icon-chip"><svg class="ico"><use href="#i-pose"/></svg></span><h3>Pose</h3><span class="muted">odom frame</span></header>
+        <div class="pose-body">
+          <svg class="compass" viewBox="0 0 120 120" role="img" aria-label="Heading compass">
+            <circle cx="60" cy="60" r="52" class="c-ring"/>
+            <g id="compassTicks"></g>
+            <text x="112" y="64" class="c-label" text-anchor="end">x</text>
+            <g id="needle" transform="translate(60 60) rotate(0)"><path d="M40 0L-9 -9L-3 0L-9 9Z" class="c-needle"/></g>
+            <circle cx="60" cy="60" r="3.2" class="c-hub"/>
+          </svg>
+          <dl class="nums">
+            <div><dt>x</dt><dd><span id="poseX">0.00</span><small>m</small></dd></div>
+            <div><dt>y</dt><dd><span id="poseY">0.00</span><small>m</small></dd></div>
+            <div><dt>heading</dt><dd><span id="poseYaw">0</span><small>°</small></dd></div>
+            <div><dt>travelled</dt><dd><span id="poseDist">0.0</span><small>m</small></dd></div>
+          </dl>
+        </div>
+      </article>
+
+      <article class="card drive glass">
+        <header class="card-h"><span class="icon-chip"><svg class="ico"><use href="#i-drive"/></svg></span><h3>Drive</h3><span class="chip" id="driveChip">Ready</span></header>
+        <div class="drive-body">
+          <div class="pad" role="group" aria-label="Drive pad">
+            <button class="pad-btn up" data-dir="up" aria-label="Forward"><svg class="ico"><use href="#i-up"/></svg></button>
+            <button class="pad-btn left" data-dir="left" aria-label="Turn left"><svg class="ico"><use href="#i-left"/></svg></button>
+            <button class="pad-btn stop" id="padStop" aria-label="Stop"><svg class="ico"><use href="#i-stop"/></svg></button>
+            <button class="pad-btn right" data-dir="right" aria-label="Turn right"><svg class="ico"><use href="#i-right"/></svg></button>
+            <button class="pad-btn down" data-dir="down" aria-label="Reverse"><svg class="ico"><use href="#i-down"/></svg></button>
+          </div>
+          <div class="drive-side">
+            <label class="slider">
+              <span class="slider-top"><span>Forward speed</span><output id="linOut">0.12 m/s</output></span>
+              <input type="range" id="linMax" min="0.04" max="0.22" step="0.01" value="0.12">
+            </label>
+            <label class="slider">
+              <span class="slider-top"><span>Turn speed</span><output id="angOut">0.80 rad/s</output></span>
+              <input type="range" id="angMax" min="0.2" max="1.6" step="0.1" value="0.8">
+            </label>
+            <label class="switch"><input type="checkbox" id="guardToggle" checked><span class="track"></span><span class="switch-label"><svg class="ico sm"><use href="#i-shield"/></svg>Safety guard</span></label>
+          </div>
+        </div>
+        <p class="hint" id="driveNote">Hold the pad or use arrow keys / WASD. Space stops.</p>
+      </article>
+
+      <article class="card speed glass">
+        <header class="card-h"><span class="icon-chip"><svg class="ico"><use href="#i-speed"/></svg></span><h3>Speed</h3><span class="muted">last 30 s, from /odom</span></header>
+        <div class="speed-rows">
+          <div class="speed-row"><div class="speed-val"><span>Forward</span><b id="valLin">0.00</b><small>m/s</small></div><canvas id="chartLin" aria-label="Forward speed over time"></canvas></div>
+          <div class="speed-row"><div class="speed-val"><span>Turning</span><b id="valAng">0.00</b><small>rad/s</small></div><canvas id="chartAng" aria-label="Turn rate over time"></canvas></div>
+        </div>
+      </article>
+
+      <article class="card sectors glass">
+        <header class="card-h"><span class="icon-chip"><svg class="ico"><use href="#i-shield"/></svg></span><h3>Obstacles</h3><span class="muted">nearest per side</span></header>
+        <ul class="sector-list">
+          <li class="sector" data-k="front"><span class="s-name">Front</span><span class="bar"><i></i></span><span class="s-val">–</span><span class="s-tag">–</span></li>
+          <li class="sector" data-k="left"><span class="s-name">Left</span><span class="bar"><i></i></span><span class="s-val">–</span><span class="s-tag">–</span></li>
+          <li class="sector" data-k="right"><span class="s-name">Right</span><span class="bar"><i></i></span><span class="s-val">–</span><span class="s-tag">–</span></li>
+          <li class="sector" data-k="back"><span class="s-name">Back</span><span class="bar"><i></i></span><span class="s-val">–</span><span class="s-tag">–</span></li>
+        </ul>
+      </article>
+
+      <article class="card battery glass">
+        <header class="card-h"><span class="icon-chip"><svg class="ico"><use href="#i-battery"/></svg></span><h3>Battery</h3><span class="muted">/battery_state</span></header>
+        <div class="bat-top">
+          <div class="bat-gauge" id="batGauge" role="img" aria-label="Battery level"><i id="batFill"></i></div>
+          <div class="bat-pct"><b id="batPct">–</b><small>%</small></div>
+        </div>
+        <dl class="nums two bat-nums">
+          <div><dt>voltage</dt><dd><span id="batV">–</span><small>V</small></dd></div>
+          <div><dt>current</dt><dd><span id="batA">–</span><small>A</small></dd></div>
+        </dl>
+        <p class="hint" id="batNote">Connect to see the battery.</p>
+      </article>
+
+      <article class="card log glass">
+        <header class="card-h"><span class="icon-chip"><svg class="ico"><use href="#i-log"/></svg></span><h3>Robot log</h3><span class="muted">/rosout</span></header>
+        <ul class="log-list" id="logList"><li class="log-empty">Messages from ROS nodes appear here.</li></ul>
+      </article>
+    </section>
+
+    <!-- ============ TOPICS ============ -->
+    <section class="view topics" id="view-topics" hidden>
+      <article class="card list glass">
+        <header class="card-h">
+          <span class="icon-chip"><svg class="ico"><use href="#i-topics"/></svg></span><h3>Topics</h3><span class="muted" id="topicCount">–</span>
+          <label class="search"><svg class="ico sm"><use href="#i-search"/></svg><input id="topicFilter" type="search" placeholder="Filter topics" autocomplete="off"></label>
+          <button class="btn" id="topicRefresh">Refresh</button>
+        </header>
+        <div class="chips cats" id="topicCats" role="tablist" aria-label="Topic groups"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Topic</th><th>Message type</th><th class="r">Rate</th></tr></thead>
+            <tbody id="topicBody"></tbody>
+          </table>
+          <p class="empty-inline" id="topicEmpty">Connect to list the topics your robot publishes.</p>
+        </div>
+      </article>
+
+      <article class="card inspector glass">
+        <header class="card-h">
+          <h3 id="inspTitle">Raw message</h3><span class="muted" id="inspMeta">Pick a topic to see its latest message.</span>
+          <button class="btn" id="inspPause">Pause</button>
+          <button class="btn" id="inspCopy"><svg class="ico sm"><use href="#i-copy"/></svg>Copy JSON</button>
+        </header>
+        <pre id="inspBody" tabindex="0">Select a topic on the left. TB3 Studio subscribes only while it is selected.</pre>
+      </article>
+    </section>
+
+    <!-- ============ PUBLISH ============ -->
+    <section class="view toolsv" id="view-publish" hidden>
+      <article class="card tool glass">
+        <header class="card-h"><span class="icon-chip"><svg class="ico"><use href="#i-publish"/></svg></span><h3>Publish a message</h3><span class="chip" id="pubChip">Ready</span></header>
+        <label class="lbl" for="pubTopic">Topic</label>
+        <input class="txt" id="pubTopic" list="topicList" placeholder="/cmd_vel" autocomplete="off" spellcheck="false">
+        <label class="lbl" for="pubType">Message type</label>
+        <input class="txt" id="pubType" placeholder="Filled in when you pick a known topic" autocomplete="off" spellcheck="false">
+        <div class="lbl-row"><label class="lbl" for="pubJson">Message (JSON)</label><button class="link" id="pubTemplate" type="button">Fill with an example</button></div>
+        <textarea class="code" id="pubJson" spellcheck="false" rows="11">{}</textarea>
+        <p class="hint note" id="pubNote"></p>
+        <div class="row"><button class="btn dark" id="pubSend">Publish once</button></div>
+      </article>
+      <article class="card glass">
+        <header class="card-h"><h3>How publishing works</h3></header>
+        <ul class="plain">
+          <li>A <b>topic</b> is a named channel. Publishing puts one message on it; every node listening to that topic receives it.</li>
+          <li>Pick a topic and the message type is filled in. <b>Fill with an example</b> builds a blank message of that type to edit.</li>
+          <li>To drive the robot use the pad on the <b>Live</b> page. It keeps the obstacle guard. A velocity sent from this form skips that guard.</li>
+        </ul>
+      </article>
+      <datalist id="topicList"></datalist>
+    </section>
+
+    <!-- ============ SERVICES ============ -->
+    <section class="view topics" id="view-services" hidden>
+      <article class="card list glass">
+        <header class="card-h">
+          <span class="icon-chip"><svg class="ico"><use href="#i-services"/></svg></span><h3>Services</h3><span class="muted" id="svcCount">–</span>
+          <label class="search"><svg class="ico sm"><use href="#i-search"/></svg><input id="svcFilter" type="search" placeholder="Filter services" autocomplete="off"></label>
+          <button class="btn" id="svcRefresh">Refresh</button>
+        </header>
+        <div class="chips cats" id="svcCats" role="tablist" aria-label="Service groups"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Service</th><th>Type</th></tr></thead>
+            <tbody id="svcBody"></tbody>
+          </table>
+          <p class="empty-inline" id="svcEmpty">Connect to list the services your robot offers.</p>
+        </div>
+      </article>
+
+      <article class="card tool glass">
+        <header class="card-h"><span class="icon-chip"><svg class="ico"><use href="#i-tools"/></svg></span><h3>Call a service</h3><span class="chip" id="svcChip">Ready</span></header>
+        <label class="lbl" for="svcName">Service</label>
+        <input class="txt" id="svcName" list="serviceList" placeholder="Pick one on the left, or type a name" autocomplete="off" spellcheck="false">
+        <label class="lbl" for="svcType">Service type</label>
+        <input class="txt" id="svcType" placeholder="Filled in when you pick a known service" autocomplete="off" spellcheck="false">
+        <div class="lbl-row"><label class="lbl" for="svcJson">Request (JSON)</label><button class="link" id="svcTemplate" type="button">Fill with an example</button></div>
+        <textarea class="code" id="svcJson" spellcheck="false" rows="5">{}</textarea>
+        <div class="row"><button class="btn dark" id="svcCall">Call service</button></div>
+        <div class="lbl">Response</div>
+        <pre class="out" id="svcOut" tabindex="0">The reply appears here.</pre>
+        <div id="svcHistWrap" hidden><div class="lbl">Recent calls</div><div class="row" id="svcHist"></div></div>
+        <p class="hint">A service is a question with one answer: you send a request, the node replies once.</p>
+      </article>
+      <datalist id="serviceList"></datalist>
+    </section>
+
+    <!-- ============ PARAMETERS ============ -->
+    <section class="view paramsv" id="view-params" hidden>
+      <article class="card plist glass">
+        <header class="card-h"><span class="icon-chip"><svg class="ico"><use href="#i-nodes"/></svg></span><h3>Programs</h3><span class="muted" id="nodeCount">–</span><button class="btn" id="nodeRefresh">Refresh</button></header>
+        <p class="muted plead">Each ROS 2 program is a <b>node</b>. Pick one to see what it does.</p>
+        <div class="node-list" id="nodeList"></div>
+        <p class="empty-inline" id="nodeEmpty">Connect to list the running nodes.</p>
+      </article>
+
+      <article class="card pvals glass">
+        <div class="pick-hint" id="pickHint">
+          <span class="icon-chip"><svg class="ico"><use href="#i-nodes"/></svg></span>
+          <h3>Pick a program on the left</h3>
+          <p class="muted">You will see what it sends, what it listens to, and its settings.</p>
+        </div>
+        <div class="pnode" id="pNode" hidden>
+          <header class="pnode-h">
+            <div><h3 id="pNodeTitle">–</h3><p class="muted" id="pNodeInfo"></p></div>
+            <span class="chip" id="pNodeTag" hidden>Link to Studio</span>
+          </header>
+
+          <h4 class="psec">What it does</h4>
+          <div class="node-io" id="nodeIo">
+            <div><h5>Sends <span id="ioPubN"></span></h5><div class="io-list" id="ioPub"></div></div>
+            <div><h5>Listens to <span id="ioSubN"></span></h5><div class="io-list" id="ioSub"></div></div>
+            <div><h5>Services <span id="ioSvcN"></span></h5><div class="io-list" id="ioSvc"></div></div>
+          </div>
+          <p class="muted io-note" id="ioNote">Click a topic to watch it live.</p>
+
+          <div class="psec-row">
+            <h4 class="psec">Settings <span class="muted" id="pNodeMeta"></span></h4>
+            <label class="search"><svg class="ico sm"><use href="#i-search"/></svg><input id="paramFilter" type="search" placeholder="Find a setting" autocomplete="off"></label>
+          </div>
+          <p class="muted phelp">Type a new value and press Enter: it changes the running program right away. Read-only settings can't be changed.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Setting</th><th>Value</th><th>Status</th></tr></thead>
+              <tbody id="paramBody"></tbody>
+            </table>
+            <div class="empty-inline" id="paramEmpty"></div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============ GRAPH ============ -->
+    <section class="view graphv" id="view-graph" hidden>
+      <article class="card graphcard glass">
+        <header class="card-h">
+          <span class="icon-chip"><svg class="ico"><use href="#i-graph"/></svg></span><h3>Node and topic graph</h3><span class="muted" id="graphMeta">–</span>
+          <label class="switch compact"><input type="checkbox" id="graphSys"><span class="track"></span><span class="switch-label">System topics</span></label>
+          <button class="btn" id="graphRefresh">Refresh</button>
+        </header>
+        <div class="graph-cols"><span>Nodes that publish</span><span>Topics</span><span>Nodes that listen</span></div>
+        <div class="graph-wrap" id="graphWrap"><svg id="graphSvg" role="img" aria-label="Graph of nodes and topics"></svg></div>
+        <p class="empty-inline" id="graphEmpty">Connect to draw the graph of your robot.</p>
+        <p class="hint">Click a node or a topic to highlight what it is connected to. Click it again to clear.</p>
+      </article>
+    </section>
+
+    <!-- ============ HEALTH ============ -->
+    <section class="view healthv" id="view-health" hidden>
+      <div class="hcol">
+        <article class="card hcard glass" id="healthCard" data-state="idle">
+          <header class="card-h">
+            <span class="icon-chip"><svg class="ico"><use href="#i-pulse"/></svg></span><h3>Robot health</h3>
+            <label class="switch compact" title="Show a desktop notification when a fault appears while this tab is hidden"><input type="checkbox" id="notifyToggle"><span class="track"></span><span class="switch-label">Notify me</span></label>
+          </header>
+          <h2 class="hero" id="healthHero">Not monitoring</h2>
+          <p class="hero-sub" id="healthSub">Connect to the robot to start the health checks.</p>
+          <div class="gtiles" id="groupGrid"></div>
+        </article>
+
+        <div class="fault-list" id="faultList"></div>
+        <p class="empty-inline" id="faultEmpty">Connect to the robot to see its health.</p>
+      </div>
+
+      <div class="hcol">
+        <article class="card glass" id="demoFaultCard" hidden>
+          <header class="card-h"><h3>Try a fault</h3><span class="muted">demo robot only</span></header>
+          <div class="row" id="demoFaultRow">
+            <button class="chip hist" data-fault="lidar">Broken LiDAR</button>
+            <button class="chip hist" data-fault="blind">LiDAR sees nothing</button>
+            <button class="chip hist" data-fault="stuck">Wheels blocked</button>
+            <button class="chip hist" data-fault="drift">Moves by itself</button>
+            <button class="chip hist" data-fault="pause">Simulator paused</button>
+            <button class="chip hist" data-fault="battery">Low battery</button>
+            <button class="chip hist" data-fault="jump">Position jump</button>
+            <button class="chip hist" data-fault="errors">Error in log</button>
+            <button class="chip hist" data-fault="clear">Clear all</button>
+          </div>
+          <p class="hint">"Wheels blocked" only shows up while you drive: hold the pad forward for a few seconds.</p>
+        </article>
+
+        <article class="card glass">
+          <header class="card-h"><h3>Recent faults</h3><span class="muted">resolved</span></header>
+          <ul class="fault-hist" id="faultHist"></ul>
+          <p class="empty-inline" id="histEmpty">Faults that came and went appear here.</p>
+        </article>
+      </div>
+    </section>
+
+
+  </div>
+
+  <!-- ============ Settings drawer ============ -->
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="drawer glass" id="settings" hidden aria-label="Settings">
+    <header class="card-h"><h3>Settings</h3><button class="round" id="settingsClose" aria-label="Close settings"><svg class="ico"><use href="#i-close"/></svg></button></header>
+
+    <div class="field">
+      <label for="setUrl">Robot address (rosbridge)</label>
+      <input id="setUrl" type="text" spellcheck="false" placeholder="ws://192.168.1.50:9090">
+      <p class="hint">The robot's IP address (or the Ubuntu machine running Gazebo) and rosbridge's port. Find the IP with <code>hostname -I</code>.</p>
+    </div>
+    <div class="row">
+      <button class="btn dark" id="setConnect">Connect to robot</button>
+      <button class="btn" id="setDemo">Use demo robot</button>
+    </div>
+
+    <h4>Watching</h4>
+    <div class="field">
+      <label class="switch"><input type="checkbox" id="watchAllToggle"><span class="track"></span><span class="switch-label">Keep checking health on every page</span></label>
+      <p class="hint">Off by default: Studio only listens to the topics the open page needs. Turn this on to keep the health checks running while you look at other pages. It uses a little more data.</p>
+    </div>
+
+    <h4>Safety guard</h4>
+    <div class="field">
+      <label class="slider"><span class="slider-top"><span>Stop distance</span><output id="stopOut">0.30 m</output></span>
+        <input type="range" id="stopDist" min="0.15" max="0.6" step="0.05" value="0.30"></label>
+      <label class="slider"><span class="slider-top"><span>Slow-down band</span><output id="slowOut">0.35 m</output></span>
+        <input type="range" id="slowDist" min="0.1" max="0.8" step="0.05" value="0.35"></label>
+      <p class="hint">When the guard is on, driving toward an obstacle slows inside the band and stops at the stop distance. It only limits manual driving from this page.</p>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</div>
+
+<script src="js/rosbridge.js"></script>
+<script src="js/demo.js"></script>
+<script src="js/app.js"></script>
+<script src="js/panels.js"></script>
+<script src="js/services.js"></script>
+<script src="js/health.js"></script>
+</body>
+</html>

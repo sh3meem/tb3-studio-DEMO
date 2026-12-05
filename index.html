@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TB3 Studio · See what your TurtleBot3 is doing</title>
+<meta name="description" content="TB3 Studio is a live browser studio for TurtleBot3 on ROS 2: its LiDAR, position, topics, nodes and health on one clear screen. Free, no account, nothing to install on the robot but rosbridge.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2715%27 fill=%27%2314171C%27/%3E%3Cpath d=%27M16 7.5l2 6.5 6.5 2-6.5 2-2 6.5-2-6.5-6.5-2 6.5-2z%27 fill=%27%23FF5A36%27/%3E%3Cpath d=%27M23.4 7.2a11.5 11.5 0 0 1 0 17.6%27 fill=%27none%27 stroke=%27%23fff%27 stroke-opacity=%27.55%27 stroke-width=%271.6%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/studio.css">
+<link rel="stylesheet" href="css/landing.css">
+<script src="js/landing.js" defer></script>
+</head>
+<body class="landing">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="logo" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#14171C"/><path d="M16 7.5l2 6.5 6.5 2-6.5 2-2 6.5-2-6.5-6.5-2 6.5-2z" fill="#FF5A36"/><path d="M23.4 7.2a11.5 11.5 0 0 1 0 17.6" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-live" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></symbol>
+    <symbol id="i-topics" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
+    <symbol id="i-publish" viewBox="0 0 24 24"><path d="M4 12l16-7-6 15-2.5-6.5z"/></symbol>
+    <symbol id="i-services" viewBox="0 0 24 24"><path d="M5 8h13M14.5 4.5L18 8l-3.5 3.5"/><path d="M19 16H6M9.5 12.5L6 16l3.5 3.5"/></symbol>
+    <symbol id="i-nodes" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></symbol>
+    <symbol id="i-graph" viewBox="0 0 24 24"><circle cx="5.5" cy="6" r="2.2"/><circle cx="5.5" cy="18" r="2.2"/><circle cx="18.5" cy="12" r="2.2"/><path d="M7.5 6.6l9 4.4M7.5 17.4l9-4.4"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A1.5 1.5 0 0 1 6.5 5H15"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-robot" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><circle cx="12" cy="11" r="2.2"/><path d="M7.5 5.2A9.5 9.5 0 0 1 16.5 5.2"/><path d="M4.5 12v3M19.5 12v3"/></symbol>
+    <symbol id="i-bridge" viewBox="0 0 24 24"><path d="M3 15h18M6 15V9M18 15V9M3 9c4 0 5-3 9-3s5 3 9 3"/></symbol>
+    <symbol id="i-browser" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18M6.5 6.8h.01M9 6.8h.01"/></symbol>
+  </defs>
+</svg>
+
+<!-- ============ Navigation ============ -->
+<header class="lnav glass" id="top">
+  <a class="lbrand" href="#top" aria-label="TB3 Studio home"><svg aria-hidden="true"><use href="#logo"/></svg><span>TB3 Studio</span></a>
+  <nav class="lnav-links" id="navLinks" aria-label="Sections">
+    <a href="#turtlebot3">TurtleBot3</a>
+    <a href="#studio">Features</a>
+    <a href="#how">How it works</a>
+    <a href="#connect">Connect</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <div class="lnav-cta">
+    <a class="btn" href="studio.html?demo=1">Try the demo</a>
+    <a class="btn dark" href="studio.html">Open Studio</a>
+  </div>
+  <button class="round lnav-toggle" id="navToggle" aria-label="Open the menu" aria-expanded="false" aria-controls="navLinks"><svg class="ico"><use href="#i-menu"/></svg></button>
+</header>
+
+<main>
+
+  <!-- ============ Hero: the robot, its data, Studio ============ -->
+  <section class="hero-l">
+    <span class="chip eyebrow"><span class="dot live"></span>Built for TurtleBot3 · ROS 2 Jazzy<span class="ver">v2.5</span></span>
+    <h1>See what your TurtleBot3 is&nbsp;doing.</h1>
+    <p class="lead">TB3 Studio is a live studio for TurtleBot3. Its sensors, topics and health, clear on one screen in your browser. Nothing to install on the robot but rosbridge. No account, free.</p>
+    <div class="row hero-cta">
+      <a class="btn dark lg" href="studio.html">Open Studio <svg class="ico sm"><use href="#i-arrow"/></svg></a>
+      <a class="btn lg" href="studio.html?demo=1">Try the demo robot</a>
+    </div>
+
+    <div class="window anim" aria-label="A sketch of the TB3 Studio Live page: the LiDAR view of the robot in a room, its pose, speed and battery">
+      <div class="win-bar"><i></i><i></i><i></i><span class="win-url">192.168.64.2:8080</span></div>
+      <div class="win-body">
+        <aside class="win-side" aria-hidden="true">
+          <div class="ws-brand"><svg><use href="#logo"/></svg>TB3 Studio</div>
+          <span class="ws-head">Robot</span>
+          <span class="ws-item on"><svg class="ico"><use href="#i-live"/></svg>Live</span>
+          <span class="ws-item"><svg class="ico"><use href="#i-pulse"/></svg>Health</span>
+          <span class="ws-head">Channels</span>
+          <span class="ws-item"><svg class="ico"><use href="#i-topics"/></svg>Topics</span>
+          <span class="ws-item"><svg class="ico"><use href="#i-publish"/></svg>Publish</span>
+          <span class="ws-item"><svg class="ico"><use href="#i-services"/></svg>Services</span>
+          <span class="ws-head">ROS 2 system</span>
+          <span class="ws-item"><svg class="ico"><use href="#i-nodes"/></svg>Nodes</span>
+          <span class="ws-item"><svg class="ico"><use href="#i-graph"/></svg>Graph</span>
+        </aside>
+        <div class="win-main">
+          <div class="win-top">
+            <div><b>Live</b><small>TurtleBot3 Burger · ROS 2 Jazzy</small></div>
+            <span class="mini-pill"><span class="beat sm"></span>Healthy</span>
+            <span class="mini-pill hide-s"><i class="dot ok"></i>Connected <em>12 ms</em></span>
+          </div>
+          <div class="win-grid">
+            <div class="wcard w-scene">
+              <div class="scene-txt"><b>Driving</b><small>0.12 m/s · nearest obstacle 0.79 m</small></div>
+              <svg viewBox="0 0 600 300" aria-hidden="true">
+                <defs><clipPath id="sceneClip"><rect x="16" y="14" width="568" height="272" rx="14"/></clipPath></defs>
+                <rect class="room" x="16" y="14" width="568" height="272" rx="14"/>
+                <circle class="ring" cx="300" cy="165" r="70"/><circle class="ring" cx="300" cy="165" r="140"/>
+                <rect class="obst" x="430" y="36" width="70" height="44" rx="7"/>
+                <rect class="obst" x="60" y="214" width="90" height="40" rx="7"/>
+                <rect class="obst" x="470" y="214" width="60" height="52" rx="7"/>
+                <circle class="obst" cx="150" cy="70" r="24"/>
+                <g clip-path="url(#sceneClip)"><path class="sweep" d="M300 165L630.0 165A330 330 0 0 0 560.0 -38.2Z" style="transform-origin:300px 165px"/></g>
+              <circle class="scan-dot" cx="584.0" cy="165.0" r="2.3" style="animation-delay:-3.00s"/>
+              <circle class="scan-dot" cx="584.0" cy="179.9" r="2.3" style="animation-delay:-2.98s"/>
+              <circle class="scan-dot" cx="584.0" cy="194.8" r="2.3" style="animation-delay:-2.95s"/>
+              <circle class="scan-dot" cx="584.0" cy="210.0" r="2.3" style="animation-delay:-2.92s"/>
+              <circle class="scan-dot" cx="584.0" cy="225.4" r="2.3" style="animation-delay:-2.90s"/>
+              <circle class="scan-dot" cx="482.9" cy="214.0" r="2.3" style="animation-delay:-2.88s"/>
+              <circle class="scan-dot" cx="470.0" cy="220.2" r="2.3" style="animation-delay:-2.85s"/>
+              <circle class="scan-dot" cx="470.0" cy="230.3" r="2.3" style="animation-delay:-2.83s"/>
+              <circle class="scan-dot" cx="470.0" cy="240.7" r="2.3" style="animation-delay:-2.80s"/>
+              <circle class="scan-dot" cx="470.0" cy="251.6" r="2.3" style="animation-delay:-2.77s"/>
+              <circle class="scan-dot" cx="470.0" cy="263.1" r="2.3" style="animation-delay:-2.75s"/>
+              <circle class="scan-dot" cx="486.3" cy="286.0" r="2.3" style="animation-delay:-2.73s"/>
+              <circle class="scan-dot" cx="466.5" cy="286.0" r="2.3" style="animation-delay:-2.70s"/>
+              <circle class="scan-dot" cx="449.4" cy="286.0" r="2.3" style="animation-delay:-2.67s"/>
+              <circle class="scan-dot" cx="434.4" cy="286.0" r="2.3" style="animation-delay:-2.65s"/>
+              <circle class="scan-dot" cx="421.0" cy="286.0" r="2.3" style="animation-delay:-2.62s"/>
+              <circle class="scan-dot" cx="408.9" cy="286.0" r="2.3" style="animation-delay:-2.60s"/>
+              <circle class="scan-dot" cx="398.0" cy="286.0" r="2.3" style="animation-delay:-2.58s"/>
+              <circle class="scan-dot" cx="387.9" cy="286.0" r="2.3" style="animation-delay:-2.55s"/>
+              <circle class="scan-dot" cx="378.6" cy="286.0" r="2.3" style="animation-delay:-2.52s"/>
+              <circle class="scan-dot" cx="369.9" cy="286.0" r="2.3" style="animation-delay:-2.50s"/>
+              <circle class="scan-dot" cx="361.7" cy="286.0" r="2.3" style="animation-delay:-2.48s"/>
+              <circle class="scan-dot" cx="353.9" cy="286.0" r="2.3" style="animation-delay:-2.45s"/>
+              <circle class="scan-dot" cx="346.4" cy="286.0" r="2.3" style="animation-delay:-2.42s"/>
+              <circle class="scan-dot" cx="339.3" cy="286.0" r="2.3" style="animation-delay:-2.40s"/>
+              <circle class="scan-dot" cx="332.4" cy="286.0" r="2.3" style="animation-delay:-2.38s"/>
+              <circle class="scan-dot" cx="325.7" cy="286.0" r="2.3" style="animation-delay:-2.35s"/>
+              <circle class="scan-dot" cx="319.2" cy="286.0" r="2.3" style="animation-delay:-2.33s"/>
+              <circle class="scan-dot" cx="312.7" cy="286.0" r="2.3" style="animation-delay:-2.30s"/>
+              <circle class="scan-dot" cx="306.3" cy="286.0" r="2.3" style="animation-delay:-2.27s"/>
+              <circle class="scan-dot" cx="300.0" cy="286.0" r="2.3" style="animation-delay:-2.25s"/>
+              <circle class="scan-dot" cx="293.7" cy="286.0" r="2.3" style="animation-delay:-2.22s"/>
+              <circle class="scan-dot" cx="287.3" cy="286.0" r="2.3" style="animation-delay:-2.20s"/>
+              <circle class="scan-dot" cx="280.8" cy="286.0" r="2.3" style="animation-delay:-2.17s"/>
+              <circle class="scan-dot" cx="274.3" cy="286.0" r="2.3" style="animation-delay:-2.15s"/>
+              <circle class="scan-dot" cx="267.6" cy="286.0" r="2.3" style="animation-delay:-2.12s"/>
+              <circle class="scan-dot" cx="260.7" cy="286.0" r="2.3" style="animation-delay:-2.10s"/>
+              <circle class="scan-dot" cx="253.6" cy="286.0" r="2.3" style="animation-delay:-2.08s"/>
+              <circle class="scan-dot" cx="246.1" cy="286.0" r="2.3" style="animation-delay:-2.05s"/>
+              <circle class="scan-dot" cx="238.3" cy="286.0" r="2.3" style="animation-delay:-2.02s"/>
+              <circle class="scan-dot" cx="230.1" cy="286.0" r="2.3" style="animation-delay:-2.00s"/>
+              <circle class="scan-dot" cx="221.4" cy="286.0" r="2.3" style="animation-delay:-1.98s"/>
+              <circle class="scan-dot" cx="212.1" cy="286.0" r="2.3" style="animation-delay:-1.95s"/>
+              <circle class="scan-dot" cx="202.0" cy="286.0" r="2.3" style="animation-delay:-1.93s"/>
+              <circle class="scan-dot" cx="191.1" cy="286.0" r="2.3" style="animation-delay:-1.90s"/>
+              <circle class="scan-dot" cx="179.0" cy="286.0" r="2.3" style="animation-delay:-1.88s"/>
+              <circle class="scan-dot" cx="165.6" cy="286.0" r="2.3" style="animation-delay:-1.85s"/>
+              <circle class="scan-dot" cx="150.6" cy="286.0" r="2.3" style="animation-delay:-1.82s"/>
+              <circle class="scan-dot" cx="133.5" cy="286.0" r="2.3" style="animation-delay:-1.80s"/>
+              <circle class="scan-dot" cx="113.7" cy="286.0" r="2.3" style="animation-delay:-1.77s"/>
+              <circle class="scan-dot" cx="150.0" cy="251.6" r="2.3" style="animation-delay:-1.75s"/>
+              <circle class="scan-dot" cx="150.0" cy="241.4" r="2.3" style="animation-delay:-1.73s"/>
+              <circle class="scan-dot" cx="150.0" cy="231.8" r="2.3" style="animation-delay:-1.70s"/>
+              <circle class="scan-dot" cx="150.0" cy="222.6" r="2.3" style="animation-delay:-1.68s"/>
+              <circle class="scan-dot" cx="149.2" cy="214.0" r="2.3" style="animation-delay:-1.65s"/>
+              <circle class="scan-dot" cx="117.1" cy="214.0" r="2.3" style="animation-delay:-1.62s"/>
+              <circle class="scan-dot" cx="69.5" cy="214.0" r="2.3" style="animation-delay:-1.60s"/>
+              <circle class="scan-dot" cx="16.0" cy="210.0" r="2.3" style="animation-delay:-1.58s"/>
+              <circle class="scan-dot" cx="16.0" cy="194.8" r="2.3" style="animation-delay:-1.55s"/>
+              <circle class="scan-dot" cx="16.0" cy="179.9" r="2.3" style="animation-delay:-1.53s"/>
+              <circle class="scan-dot" cx="16.0" cy="165.0" r="2.3" style="animation-delay:-1.50s"/>
+              <circle class="scan-dot" cx="16.0" cy="150.1" r="2.3" style="animation-delay:-1.48s"/>
+              <circle class="scan-dot" cx="16.0" cy="135.2" r="2.3" style="animation-delay:-1.45s"/>
+              <circle class="scan-dot" cx="16.0" cy="120.0" r="2.3" style="animation-delay:-1.42s"/>
+              <circle class="scan-dot" cx="16.0" cy="104.6" r="2.3" style="animation-delay:-1.40s"/>
+              <circle class="scan-dot" cx="16.0" cy="88.9" r="2.3" style="animation-delay:-1.38s"/>
+              <circle class="scan-dot" cx="16.0" cy="72.7" r="2.3" style="animation-delay:-1.35s"/>
+              <circle class="scan-dot" cx="16.0" cy="56.0" r="2.3" style="animation-delay:-1.32s"/>
+              <circle class="scan-dot" cx="16.0" cy="38.6" r="2.3" style="animation-delay:-1.30s"/>
+              <circle class="scan-dot" cx="158.0" cy="92.6" r="2.3" style="animation-delay:-1.28s"/>
+              <circle class="scan-dot" cx="166.2" cy="87.7" r="2.3" style="animation-delay:-1.25s"/>
+              <circle class="scan-dot" cx="171.2" cy="81.3" r="2.3" style="animation-delay:-1.23s"/>
+              <circle class="scan-dot" cx="173.8" cy="73.3" r="2.3" style="animation-delay:-1.20s"/>
+              <circle class="scan-dot" cx="172.6" cy="61.8" r="2.3" style="animation-delay:-1.18s"/>
+              <circle class="scan-dot" cx="132.3" cy="14.0" r="2.3" style="animation-delay:-1.15s"/>
+              <circle class="scan-dot" cx="149.0" cy="14.0" r="2.3" style="animation-delay:-1.12s"/>
+              <circle class="scan-dot" cx="164.0" cy="14.0" r="2.3" style="animation-delay:-1.10s"/>
+              <circle class="scan-dot" cx="177.7" cy="14.0" r="2.3" style="animation-delay:-1.07s"/>
+              <circle class="scan-dot" cx="190.3" cy="14.0" r="2.3" style="animation-delay:-1.05s"/>
+              <circle class="scan-dot" cx="201.9" cy="14.0" r="2.3" style="animation-delay:-1.02s"/>
+              <circle class="scan-dot" cx="212.8" cy="14.0" r="2.3" style="animation-delay:-1.00s"/>
+              <circle class="scan-dot" cx="223.1" cy="14.0" r="2.3" style="animation-delay:-0.97s"/>
+              <circle class="scan-dot" cx="232.8" cy="14.0" r="2.3" style="animation-delay:-0.95s"/>
+              <circle class="scan-dot" cx="242.0" cy="14.0" r="2.3" style="animation-delay:-0.92s"/>
+              <circle class="scan-dot" cx="250.9" cy="14.0" r="2.3" style="animation-delay:-0.90s"/>
+              <circle class="scan-dot" cx="259.5" cy="14.0" r="2.3" style="animation-delay:-0.88s"/>
+              <circle class="scan-dot" cx="267.9" cy="14.0" r="2.3" style="animation-delay:-0.85s"/>
+              <circle class="scan-dot" cx="276.1" cy="14.0" r="2.3" style="animation-delay:-0.83s"/>
+              <circle class="scan-dot" cx="284.1" cy="14.0" r="2.3" style="animation-delay:-0.80s"/>
+              <circle class="scan-dot" cx="292.1" cy="14.0" r="2.3" style="animation-delay:-0.77s"/>
+              <circle class="scan-dot" cx="300.0" cy="14.0" r="2.3" style="animation-delay:-0.75s"/>
+              <circle class="scan-dot" cx="307.9" cy="14.0" r="2.3" style="animation-delay:-0.73s"/>
+              <circle class="scan-dot" cx="315.9" cy="14.0" r="2.3" style="animation-delay:-0.70s"/>
+              <circle class="scan-dot" cx="323.9" cy="14.0" r="2.3" style="animation-delay:-0.67s"/>
+              <circle class="scan-dot" cx="332.1" cy="14.0" r="2.3" style="animation-delay:-0.65s"/>
+              <circle class="scan-dot" cx="340.5" cy="14.0" r="2.3" style="animation-delay:-0.62s"/>
+              <circle class="scan-dot" cx="349.1" cy="14.0" r="2.3" style="animation-delay:-0.60s"/>
+              <circle class="scan-dot" cx="358.0" cy="14.0" r="2.3" style="animation-delay:-0.58s"/>
+              <circle class="scan-dot" cx="367.2" cy="14.0" r="2.3" style="animation-delay:-0.55s"/>
+              <circle class="scan-dot" cx="376.9" cy="14.0" r="2.3" style="animation-delay:-0.53s"/>
+              <circle class="scan-dot" cx="387.2" cy="14.0" r="2.3" style="animation-delay:-0.50s"/>
+              <circle class="scan-dot" cx="398.1" cy="14.0" r="2.3" style="animation-delay:-0.48s"/>
+              <circle class="scan-dot" cx="409.7" cy="14.0" r="2.3" style="animation-delay:-0.45s"/>
+              <circle class="scan-dot" cx="422.3" cy="14.0" r="2.3" style="animation-delay:-0.43s"/>
+              <circle class="scan-dot" cx="436.0" cy="14.0" r="2.3" style="animation-delay:-0.40s"/>
+              <circle class="scan-dot" cx="451.0" cy="14.0" r="2.3" style="animation-delay:-0.38s"/>
+              <circle class="scan-dot" cx="430.0" cy="47.9" r="2.3" style="animation-delay:-0.35s"/>
+              <circle class="scan-dot" cx="430.0" cy="59.7" r="2.3" style="animation-delay:-0.32s"/>
+              <circle class="scan-dot" cx="430.0" cy="70.5" r="2.3" style="animation-delay:-0.30s"/>
+              <circle class="scan-dot" cx="430.9" cy="80.0" r="2.3" style="animation-delay:-0.27s"/>
+              <circle class="scan-dot" cx="447.2" cy="80.0" r="2.3" style="animation-delay:-0.25s"/>
+              <circle class="scan-dot" cx="466.8" cy="80.0" r="2.3" style="animation-delay:-0.22s"/>
+              <circle class="scan-dot" cx="490.9" cy="80.0" r="2.3" style="animation-delay:-0.20s"/>
+              <circle class="scan-dot" cx="584.0" cy="56.0" r="2.3" style="animation-delay:-0.17s"/>
+              <circle class="scan-dot" cx="584.0" cy="72.7" r="2.3" style="animation-delay:-0.15s"/>
+              <circle class="scan-dot" cx="584.0" cy="88.9" r="2.3" style="animation-delay:-0.12s"/>
+              <circle class="scan-dot" cx="584.0" cy="104.6" r="2.3" style="animation-delay:-0.10s"/>
+              <circle class="scan-dot" cx="584.0" cy="120.0" r="2.3" style="animation-delay:-0.08s"/>
+              <circle class="scan-dot" cx="584.0" cy="135.2" r="2.3" style="animation-delay:-0.05s"/>
+              <circle class="scan-dot" cx="584.0" cy="150.1" r="2.3" style="animation-delay:-0.02s"/>
+                <g class="bot" transform="translate(300 165) scale(.8)">
+                  <rect class="wheel" x="-10" y="-37" width="20" height="9" rx="3"/><rect class="wheel" x="-10" y="28" width="20" height="9" rx="3"/>
+                  <circle class="body" r="30"/><circle class="lidar" r="12"/><circle class="lidar-dot" r="4"/><path class="nose" d="M24 0l-7-5v10z"/>
+                </g>
+              </svg>
+              <div class="scene-chips"><span>360 points</span><span>5 Hz</span><span>range 3.5 m</span></div>
+            </div>
+            <div class="wcard w-pose">
+              <small>Pose</small>
+              <div class="pose-row">
+                <svg class="compass-s" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="26"/><g class="needle"><path d="M54 30 L30 23 L35 30 L30 37 Z"/></g><circle class="hubc" cx="30" cy="30" r="3"/></svg>
+                <dl><div><dt>x</dt><dd>0.27 m</dd></div><div><dt>y</dt><dd>0.00 m</dd></div></dl>
+              </div>
+            </div>
+            <div class="wcard w-speed">
+              <small>Forward speed</small>
+              <svg viewBox="0 0 480 64" aria-hidden="true"><path class="spark" pathLength="100" d="M0 52 C 40 52, 60 22, 100 22 S 160 40, 200 34 S 260 12, 300 14 S 380 42, 420 30 S 460 26, 480 28"/></svg>
+            </div>
+            <div class="wcard w-batt">
+              <small>Battery</small>
+              <div class="batt-row"><span class="batt-bar"><i></i></span><b>78 %</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <ul class="works" aria-label="Works with">
+      <li><span class="wk-dot"></span>TurtleBot3 Burger</li>
+      <li><span class="wk-dot"></span>ROS 2 Jazzy</li>
+      <li><span class="wk-dot"></span>Gazebo</li>
+      <li><span class="wk-dot"></span>rosbridge</li>
+      <li><span class="wk-dot"></span>Chrome</li>
+    </ul>
+  </section>
+
+  <!-- ============ 1. TurtleBot3 ============ -->
+  <section class="block" id="turtlebot3">
+    <div class="block-head">
+      <span class="kicker"><em>01</em>Meet TurtleBot3</span>
+      <h2>A small robot made for learning ROS.</h2>
+      <p>TurtleBot3 is a small, low-cost, programmable ROS robot made by ROBOTIS for education and research. TB3 Studio is built for the <b>Burger</b> model: four plates stacked like a burger, and five parts that matter.</p>
+    </div>
+
+    <div class="anatomy anim">
+      <svg class="burger" viewBox="70 74 310 316" role="img" aria-label="TurtleBot3 Burger from the side: LiDAR on top, then the Raspberry Pi, the OpenCR board, the battery, and the wheel motors at the bottom.">
+        <line class="ground" x1="40" y1="378" x2="360" y2="378"/>
+        <g class="layer l1" data-part="5">
+          <rect class="part" x="150" y="306" width="78" height="26" rx="5"/>
+          <circle class="caster" cx="122" cy="370" r="8"/>
+          <line class="stand" x1="122" y1="306" x2="122" y2="362"/>
+          <circle class="wheel-s" cx="236" cy="344" r="32"/>
+          <circle class="hub" cx="236" cy="344" r="9"/>
+          <rect class="plate" x="98" y="296" width="204" height="9" rx="4"/>
+        </g>
+        <g class="layer l2" data-part="4">
+          <line class="stand" x1="112" y1="252" x2="112" y2="296"/><line class="stand" x1="288" y1="252" x2="288" y2="296"/>
+          <rect class="part" x="132" y="262" width="112" height="32" rx="6"/>
+          <text class="part-t" x="188" y="283">Li-Po</text>
+          <rect class="plate" x="98" y="243" width="204" height="9" rx="4"/>
+        </g>
+        <g class="layer l3" data-part="3">
+          <line class="stand" x1="112" y1="201" x2="112" y2="243"/><line class="stand" x1="288" y1="201" x2="288" y2="243"/>
+          <rect class="part" x="128" y="222" width="128" height="14" rx="3"/>
+          <rect class="chip-s" x="146" y="215" width="20" height="7" rx="1.5"/><rect class="chip-s" x="184" y="215" width="30" height="7" rx="1.5"/><rect class="chip-s" x="226" y="215" width="14" height="7" rx="1.5"/>
+          <rect class="plate" x="98" y="192" width="204" height="9" rx="4"/>
+        </g>
+        <g class="layer l4" data-part="2">
+          <line class="stand" x1="112" y1="150" x2="112" y2="192"/><line class="stand" x1="288" y1="150" x2="288" y2="192"/>
+          <rect class="part" x="136" y="172" width="118" height="14" rx="3"/>
+          <rect class="chip-s" x="148" y="163" width="26" height="9" rx="1.5"/><rect class="chip-s" x="204" y="160" width="36" height="12" rx="1.5"/>
+          <rect class="plate" x="98" y="141" width="204" height="9" rx="4"/>
+        </g>
+        <g class="layer l5" data-part="1">
+          <rect class="part" x="158" y="104" width="84" height="37" rx="6"/>
+          <rect class="part" x="168" y="92" width="64" height="14" rx="5"/>
+          <rect class="spin" x="178" y="96" width="12" height="6" rx="2"/>
+        </g>
+        <g class="marks">
+          <line class="lead-l" x1="246" y1="114" x2="336" y2="114"/><circle class="mk" cx="350" cy="114" r="13"/><text class="mk-t" x="350" y="119">1</text>
+          <line class="lead-l" x1="258" y1="174" x2="336" y2="174"/><circle class="mk" cx="350" cy="174" r="13"/><text class="mk-t" x="350" y="179">2</text>
+          <line class="lead-l" x1="260" y1="226" x2="336" y2="226"/><circle class="mk" cx="350" cy="226" r="13"/><text class="mk-t" x="350" y="231">3</text>
+          <line class="lead-l" x1="248" y1="278" x2="336" y2="278"/><circle class="mk" cx="350" cy="278" r="13"/><text class="mk-t" x="350" y="283">4</text>
+          <line class="lead-l" x1="270" y1="330" x2="336" y2="330"/><circle class="mk" cx="350" cy="330" r="13"/><text class="mk-t" x="350" y="335">5</text>
+        </g>
+      </svg>
+
+      <ol class="parts">
+        <li data-part="1"><span class="pn">1</span><div><h3>360° LiDAR</h3><p>Spins and measures the distance to everything around the robot, about five times a second.</p><code>/scan</code></div></li>
+        <li data-part="2"><span class="pn">2</span><div><h3>Raspberry Pi</h3><p>The robot's computer. It runs ROS 2, and rosbridge for TB3 Studio.</p><code>runs ROS 2</code></div></li>
+        <li data-part="3"><span class="pn">3</span><div><h3>OpenCR board</h3><p>Drives the motors and holds the IMU, which feels turning and tilt.</p><code>/imu</code></div></li>
+        <li data-part="4"><span class="pn">4</span><div><h3>Li-Po battery</h3><p>Powers everything, and reports its voltage.</p><code>/battery_state</code></div></li>
+        <li data-part="5"><span class="pn">5</span><div><h3>Wheel motors</h3><p>Two DYNAMIXEL motors drive the wheels and count every turn, so the robot knows where it went.</p><code>/odom</code> <code>/cmd_vel</code></div></li>
+      </ol>
+    </div>
+
+    <ul class="specs" aria-label="TurtleBot3 Burger in numbers">
+      <li><b>0.22 m/s</b><span>top speed</span></li>
+      <li><b>2.84 rad/s</b><span>fastest turn</span></li>
+      <li><b>360°</b><span>laser distance sensor</span></li>
+      <li><b>ROS 2</b><span>on a Raspberry Pi</span></li>
+    </ul>
+
+    <div class="talk">
+      <div class="talk-head">
+        <h3>How it talks: topics</h3>
+        <p>Every part publishes a <b>topic</b>: a named stream of messages. In a terminal you can watch one stream at a time. TB3 Studio watches them all.</p>
+      </div>
+      <div class="streams anim" aria-label="Five topics of a TurtleBot3 as streams of messages">
+        <div class="srow"><code>/scan</code><svg aria-hidden="true"><line class="ticks f18" x1="0" y1="12" x2="100%" y2="12"/></svg><span>LiDAR → distances all around</span></div>
+        <div class="srow"><code>/odom</code><svg aria-hidden="true"><line class="ticks f8" x1="0" y1="12" x2="100%" y2="12"/></svg><span>Wheels → where the robot is</span></div>
+        <div class="srow"><code>/imu</code><svg aria-hidden="true"><line class="ticks f5" x1="0" y1="12" x2="100%" y2="12"/></svg><span>OpenCR → turning and tilt</span></div>
+        <div class="srow"><code>/battery_state</code><svg aria-hidden="true"><line class="ticks f44" x1="0" y1="12" x2="100%" y2="12"/></svg><span>Battery → voltage and charge</span></div>
+        <div class="srow in"><code>/cmd_vel</code><svg aria-hidden="true"><line class="ticks f18 back" x1="0" y1="12" x2="100%" y2="12"/></svg><span>You → speed for the wheels</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2. TB3 Studio features ============ -->
+  <section class="block" id="studio">
+    <div class="block-head">
+      <span class="kicker"><em>02</em>TB3 Studio</span>
+      <h2>Everything your TurtleBot3 does, on one screen.</h2>
+      <p>TB3 Studio connects to the robot through rosbridge and turns its topics into clear, live pages. No terminals to juggle.</p>
+    </div>
+
+    <div class="feats">
+      <article class="feat anim">
+        <svg class="fart" viewBox="0 0 300 170" aria-hidden="true">
+          <defs><clipPath id="miniClip"><rect x="14" y="12" width="272" height="148" rx="12"/></clipPath></defs>
+          <rect class="room" x="14" y="12" width="272" height="148" rx="12"/>
+          <circle class="ring" cx="150" cy="96" r="40"/>
+          <rect class="obst" x="214" y="24" width="44" height="30" rx="5"/>
+          <circle class="obst" cx="62" cy="52" r="14"/>
+          <g clip-path="url(#miniClip)"><path class="sweep" d="M150 96L350.0 96A200 200 0 0 0 307.6 -27.1Z" style="transform-origin:150px 96px"/></g>
+          <circle class="scan-dot" cx="286.0" cy="96.0" r="1.9" style="animation-delay:-3.00s"/>
+          <circle class="scan-dot" cx="286.0" cy="107.9" r="1.9" style="animation-delay:-2.96s"/>
+          <circle class="scan-dot" cx="286.0" cy="120.0" r="1.9" style="animation-delay:-2.92s"/>
+          <circle class="scan-dot" cx="286.0" cy="132.4" r="1.9" style="animation-delay:-2.88s"/>
+          <circle class="scan-dot" cx="286.0" cy="145.5" r="1.9" style="animation-delay:-2.83s"/>
+          <circle class="scan-dot" cx="286.0" cy="159.4" r="1.9" style="animation-delay:-2.79s"/>
+          <circle class="scan-dot" cx="260.9" cy="160.0" r="1.9" style="animation-delay:-2.75s"/>
+          <circle class="scan-dot" cx="241.4" cy="160.0" r="1.9" style="animation-delay:-2.71s"/>
+          <circle class="scan-dot" cx="226.3" cy="160.0" r="1.9" style="animation-delay:-2.67s"/>
+          <circle class="scan-dot" cx="214.0" cy="160.0" r="1.9" style="animation-delay:-2.62s"/>
+          <circle class="scan-dot" cx="203.7" cy="160.0" r="1.9" style="animation-delay:-2.58s"/>
+          <circle class="scan-dot" cx="194.8" cy="160.0" r="1.9" style="animation-delay:-2.54s"/>
+          <circle class="scan-dot" cx="187.0" cy="160.0" r="1.9" style="animation-delay:-2.50s"/>
+          <circle class="scan-dot" cx="179.8" cy="160.0" r="1.9" style="animation-delay:-2.46s"/>
+          <circle class="scan-dot" cx="173.3" cy="160.0" r="1.9" style="animation-delay:-2.42s"/>
+          <circle class="scan-dot" cx="167.1" cy="160.0" r="1.9" style="animation-delay:-2.38s"/>
+          <circle class="scan-dot" cx="161.3" cy="160.0" r="1.9" style="animation-delay:-2.33s"/>
+          <circle class="scan-dot" cx="155.6" cy="160.0" r="1.9" style="animation-delay:-2.29s"/>
+          <circle class="scan-dot" cx="150.0" cy="160.0" r="1.9" style="animation-delay:-2.25s"/>
+          <circle class="scan-dot" cx="144.4" cy="160.0" r="1.9" style="animation-delay:-2.21s"/>
+          <circle class="scan-dot" cx="138.7" cy="160.0" r="1.9" style="animation-delay:-2.17s"/>
+          <circle class="scan-dot" cx="132.9" cy="160.0" r="1.9" style="animation-delay:-2.12s"/>
+          <circle class="scan-dot" cx="126.7" cy="160.0" r="1.9" style="animation-delay:-2.08s"/>
+          <circle class="scan-dot" cx="120.2" cy="160.0" r="1.9" style="animation-delay:-2.04s"/>
+          <circle class="scan-dot" cx="113.0" cy="160.0" r="1.9" style="animation-delay:-2.00s"/>
+          <circle class="scan-dot" cx="105.2" cy="160.0" r="1.9" style="animation-delay:-1.96s"/>
+          <circle class="scan-dot" cx="96.3" cy="160.0" r="1.9" style="animation-delay:-1.92s"/>
+          <circle class="scan-dot" cx="86.0" cy="160.0" r="1.9" style="animation-delay:-1.88s"/>
+          <circle class="scan-dot" cx="73.7" cy="160.0" r="1.9" style="animation-delay:-1.83s"/>
+          <circle class="scan-dot" cx="58.6" cy="160.0" r="1.9" style="animation-delay:-1.79s"/>
+          <circle class="scan-dot" cx="39.1" cy="160.0" r="1.9" style="animation-delay:-1.75s"/>
+          <circle class="scan-dot" cx="14.0" cy="159.4" r="1.9" style="animation-delay:-1.71s"/>
+          <circle class="scan-dot" cx="14.0" cy="145.5" r="1.9" style="animation-delay:-1.67s"/>
+          <circle class="scan-dot" cx="14.0" cy="132.4" r="1.9" style="animation-delay:-1.62s"/>
+          <circle class="scan-dot" cx="14.0" cy="120.0" r="1.9" style="animation-delay:-1.58s"/>
+          <circle class="scan-dot" cx="14.0" cy="107.9" r="1.9" style="animation-delay:-1.54s"/>
+          <circle class="scan-dot" cx="14.0" cy="96.0" r="1.9" style="animation-delay:-1.50s"/>
+          <circle class="scan-dot" cx="14.0" cy="84.1" r="1.9" style="animation-delay:-1.46s"/>
+          <circle class="scan-dot" cx="14.0" cy="72.0" r="1.9" style="animation-delay:-1.42s"/>
+          <circle class="scan-dot" cx="14.0" cy="59.6" r="1.9" style="animation-delay:-1.38s"/>
+          <circle class="scan-dot" cx="66.0" cy="65.4" r="1.9" style="animation-delay:-1.33s"/>
+          <circle class="scan-dot" cx="73.3" cy="60.2" r="1.9" style="animation-delay:-1.29s"/>
+          <circle class="scan-dot" cx="75.9" cy="53.2" r="1.9" style="animation-delay:-1.25s"/>
+          <circle class="scan-dot" cx="30.0" cy="12.0" r="1.9" style="animation-delay:-1.21s"/>
+          <circle class="scan-dot" cx="49.9" cy="12.0" r="1.9" style="animation-delay:-1.17s"/>
+          <circle class="scan-dot" cx="66.0" cy="12.0" r="1.9" style="animation-delay:-1.12s"/>
+          <circle class="scan-dot" cx="79.5" cy="12.0" r="1.9" style="animation-delay:-1.08s"/>
+          <circle class="scan-dot" cx="91.2" cy="12.0" r="1.9" style="animation-delay:-1.04s"/>
+          <circle class="scan-dot" cx="101.5" cy="12.0" r="1.9" style="animation-delay:-1.00s"/>
+          <circle class="scan-dot" cx="110.8" cy="12.0" r="1.9" style="animation-delay:-0.96s"/>
+          <circle class="scan-dot" cx="119.4" cy="12.0" r="1.9" style="animation-delay:-0.92s"/>
+          <circle class="scan-dot" cx="127.5" cy="12.0" r="1.9" style="animation-delay:-0.88s"/>
+          <circle class="scan-dot" cx="135.2" cy="12.0" r="1.9" style="animation-delay:-0.83s"/>
+          <circle class="scan-dot" cx="142.7" cy="12.0" r="1.9" style="animation-delay:-0.79s"/>
+          <circle class="scan-dot" cx="150.0" cy="12.0" r="1.9" style="animation-delay:-0.75s"/>
+          <circle class="scan-dot" cx="157.3" cy="12.0" r="1.9" style="animation-delay:-0.71s"/>
+          <circle class="scan-dot" cx="164.8" cy="12.0" r="1.9" style="animation-delay:-0.67s"/>
+          <circle class="scan-dot" cx="172.5" cy="12.0" r="1.9" style="animation-delay:-0.62s"/>
+          <circle class="scan-dot" cx="180.6" cy="12.0" r="1.9" style="animation-delay:-0.58s"/>
+          <circle class="scan-dot" cx="189.2" cy="12.0" r="1.9" style="animation-delay:-0.54s"/>
+          <circle class="scan-dot" cx="198.5" cy="12.0" r="1.9" style="animation-delay:-0.50s"/>
+          <circle class="scan-dot" cx="208.8" cy="12.0" r="1.9" style="animation-delay:-0.46s"/>
+          <circle class="scan-dot" cx="220.5" cy="12.0" r="1.9" style="animation-delay:-0.42s"/>
+          <circle class="scan-dot" cx="214.0" cy="32.0" r="1.9" style="animation-delay:-0.38s"/>
+          <circle class="scan-dot" cx="214.0" cy="42.3" r="1.9" style="animation-delay:-0.33s"/>
+          <circle class="scan-dot" cx="214.0" cy="51.2" r="1.9" style="animation-delay:-0.29s"/>
+          <circle class="scan-dot" cx="222.7" cy="54.0" r="1.9" style="animation-delay:-0.25s"/>
+          <circle class="scan-dot" cx="240.1" cy="54.0" r="1.9" style="animation-delay:-0.21s"/>
+          <circle class="scan-dot" cx="286.0" cy="46.5" r="1.9" style="animation-delay:-0.17s"/>
+          <circle class="scan-dot" cx="286.0" cy="59.6" r="1.9" style="animation-delay:-0.12s"/>
+          <circle class="scan-dot" cx="286.0" cy="72.0" r="1.9" style="animation-delay:-0.08s"/>
+          <circle class="scan-dot" cx="286.0" cy="84.1" r="1.9" style="animation-delay:-0.04s"/>
+          <g class="bot" transform="translate(150 96) scale(.6)">
+            <rect class="wheel" x="-10" y="-37" width="20" height="9" rx="3"/><rect class="wheel" x="-10" y="28" width="20" height="9" rx="3"/>
+            <circle class="body" r="30"/><circle class="lidar" r="12"/><circle class="lidar-dot" r="4"/><path class="nose" d="M24 0l-7-5v10z"/>
+          </g>
+        </svg>
+        <h3>Live view</h3>
+        <p>The LiDAR scan around the robot, its position and heading, battery and robot log.</p>
+      </article>
+
+      <article class="feat anim">
+        <svg class="fart" viewBox="0 0 300 170" aria-hidden="true">
+          <rect class="flash" x="8" y="80" width="284" height="34" rx="9"/>
+          <circle class="hd ok" cx="26" cy="27" r="5.5"/><text class="t" x="42" y="32">Connection</text><text class="tm" x="286" y="32">12 ms</text>
+          <circle class="hd ok" cx="26" cy="62" r="5.5"/><text class="t" x="42" y="67">Odometry</text><text class="tm" x="286" y="67">receiving</text>
+          <circle class="hd ok swap" cx="26" cy="97" r="5.5"/><text class="t" x="42" y="102">LiDAR</text><text class="tm st-a" x="286" y="102">360 points</text><text class="tm st-b" x="286" y="102">looks broken</text>
+          <circle class="hd ok" cx="26" cy="132" r="5.5"/><text class="t" x="42" y="137">Battery</text><text class="tm" x="286" y="137">78 %</text>
+          <line class="sep" x1="8" y1="150" x2="292" y2="150"/>
+          <text class="tm small left" x="8" y="166">15 checks, twice a second</text>
+        </svg>
+        <h3>Health checks</h3>
+        <p>15 checks in plain words: a broken LiDAR, a robot moving by itself, a low battery. Each says what to check.</p>
+      </article>
+
+      <article class="feat anim">
+        <svg class="fart" viewBox="0 0 300 170" aria-hidden="true">
+          <rect class="band" x="190" y="38" width="72" height="92" rx="4"/>
+          <line class="stopline" x1="262" y1="30" x2="262" y2="130"/>
+          <rect class="wall" x="272" y="30" width="12" height="100" rx="3"/>
+          <line class="floor" x1="14" y1="130" x2="286" y2="130"/>
+          <text class="tm small mid" x="226" y="28">slow down</text>
+          <text class="tm small red" x="262" y="150">stop</text>
+          <g class="drive-bot"><g class="bot" transform="translate(46 92) scale(.55)">
+            <rect class="wheel" x="-10" y="-37" width="20" height="9" rx="3"/><rect class="wheel" x="-10" y="28" width="20" height="9" rx="3"/>
+            <circle class="body" r="30"/><circle class="lidar" r="12"/><circle class="lidar-dot" r="4"/><path class="nose" d="M24 0l-7-5v10z"/>
+          </g></g>
+        </svg>
+        <h3>Drive with a safety guard</h3>
+        <p>Drive with the pad or the arrow keys. Near an obstacle the robot slows down, then stops.</p>
+      </article>
+
+      <article class="feat anim">
+        <svg class="fart" viewBox="0 0 300 170" aria-hidden="true">
+          <rect class="row-hl" x="6" y="34" width="288" height="24" rx="7"/>
+          <text class="th" x="12" y="20">Sensors</text>
+          <text class="mono" x="14" y="51">/scan</text><text class="tm" x="286" y="51">5 Hz</text>
+          <text class="mono" x="14" y="75">/imu</text><text class="tm" x="286" y="75">live</text>
+          <text class="mono" x="14" y="99">/battery_state</text><text class="tm" x="286" y="99">1 Hz</text>
+          <text class="th" x="12" y="125">Motion</text>
+          <text class="mono" x="14" y="145">/odom</text><text class="tm" x="286" y="145">live</text>
+          <text class="mono" x="14" y="166">/cmd_vel</text><text class="tm" x="286" y="166">from you</text>
+        </svg>
+        <h3>Every topic</h3>
+        <p>Grouped by what it carries, explained in one line. Click one to watch its live message.</p>
+      </article>
+
+      <article class="feat anim">
+        <svg class="fart" viewBox="0 0 300 170" aria-hidden="true">
+          <path class="edge-l" d="M92 46 C 112 46, 108 28, 128 28"/>
+          <path class="edge-l" d="M92 46 C 112 46, 108 66, 128 66"/>
+          <path class="edge-l" d="M92 118 C 112 118, 108 104, 128 104"/>
+          <path class="edge-l" d="M92 46 C 112 46, 108 142, 128 142"/>
+          <path class="edge-l" d="M186 28 C 206 28, 202 66, 222 66"/>
+          <path class="edge-l" d="M186 66 C 206 66, 202 66, 222 66"/>
+          <path class="edge-l" d="M186 104 C 206 104, 202 66, 222 66"/>
+          <path class="edge-l" d="M186 142 C 206 142, 202 132, 222 132"/>
+          <rect class="node" x="8" y="34" width="84" height="24" rx="12"/><text class="node-t" x="50" y="50">tb3 node</text>
+          <rect class="node" x="8" y="106" width="84" height="24" rx="12"/><text class="node-t" x="50" y="122">LiDAR driver</text>
+          <rect class="topic" x="128" y="17" width="58" height="22" rx="11"/><text class="topic-t" x="157" y="32">/odom</text>
+          <rect class="topic" x="128" y="55" width="58" height="22" rx="11"/><text class="topic-t" x="157" y="70">/imu</text>
+          <rect class="topic" x="128" y="93" width="58" height="22" rx="11"/><text class="topic-t" x="157" y="108">/scan</text>
+          <rect class="topic" x="128" y="131" width="58" height="22" rx="11"/><text class="topic-t" x="157" y="146">/joints</text>
+          <rect class="node" x="222" y="54" width="72" height="24" rx="12"/><text class="node-t" x="258" y="70">rosbridge</text>
+          <rect class="node" x="222" y="120" width="72" height="24" rx="12"/><text class="node-t" x="258" y="136">state pub.</text>
+        </svg>
+        <h3>Nodes and graph</h3>
+        <p>Which programs run on the robot, and which topic each one sends and listens to.</p>
+      </article>
+
+      <article class="feat anim">
+        <svg class="fart" viewBox="0 0 300 170" aria-hidden="true">
+          <rect class="sk-frame" x="8" y="6" width="284" height="158" rx="12"/>
+          <line class="sep" x1="8" y1="28" x2="292" y2="28"/>
+          <circle class="sk-dot" cx="22" cy="17" r="3.5"/><circle class="sk-dot" cx="34" cy="17" r="3.5"/><circle class="sk-dot" cx="46" cy="17" r="3.5"/>
+          <text class="tm small" x="282" y="21">studio.html?demo=1</text>
+          <rect class="sk-room" x="40" y="42" width="220" height="108" rx="6"/>
+          <rect class="sk-box" x="62" y="60" width="30" height="22" rx="3"/><circle class="sk-box" cx="236" cy="128" r="10"/>
+          <circle class="sk-route" cx="150" cy="96" r="34"/>
+          <g class="sk-orbit"><g class="bot" transform="translate(150 62) scale(.42)">
+            <rect class="wheel" x="-10" y="-37" width="20" height="9" rx="3"/><rect class="wheel" x="-10" y="28" width="20" height="9" rx="3"/>
+            <circle class="body" r="30"/><circle class="lidar" r="12"/><circle class="lidar-dot" r="4"/><path class="nose" d="M24 0l-7-5v10z"/>
+          </g></g>
+        </svg>
+        <h3>Demo robot</h3>
+        <p>A simulated TurtleBot3 inside your browser. Try every page with no ROS, no Ubuntu and no robot.</p>
+      </article>
+    </div>
+
+  </section>
+
+  <!-- ============ 3. From terminal to Studio ============ -->
+  <section class="band" id="terminal">
+    <div class="band-in">
+      <div class="block-head">
+        <span class="kicker"><em>03</em>From terminal to Studio</span>
+        <h2>Stop juggling terminals.</h2>
+        <p>Every command you would type to understand your robot has a page in TB3 Studio, live and always up to date.</p>
+      </div>
+      <div class="term-grid">
+        <div class="term anim" role="img" aria-label="A terminal with ros2 commands: topic list, topic hz, node info, topic echo">
+          <div class="term-bar"><i></i><i></i><i></i><span>ubuntu@turtlebot3: ~</span></div>
+          <div class="term-body">
+            <span class="tl c l1"><b>$</b> ros2 topic list</span>
+            <span class="tl o l2">/battery_state  /cmd_vel  /imu  /odom  /scan  /tf</span>
+            <span class="tl c l3"><b>$</b> ros2 topic hz /scan</span>
+            <span class="tl o l4">average rate: 5.012</span>
+            <span class="tl c l5"><b>$</b> ros2 node info /turtlebot3_node</span>
+            <span class="tl o l6">Publishers: /battery_state /imu /joint_states /odom …</span>
+            <span class="tl c l7"><b>$</b> ros2 topic echo /scan<i class="cursor"></i></span>
+          </div>
+        </div>
+        <table class="map">
+          <thead><tr><th>In a terminal</th><th>In TB3 Studio</th></tr></thead>
+          <tbody>
+            <tr><td><code>ros2 topic list</code> <code>ros2 topic echo</code></td><td>Topics</td></tr>
+            <tr><td><code>ros2 topic pub</code></td><td>Publish</td></tr>
+            <tr><td><code>ros2 service call</code></td><td>Services</td></tr>
+            <tr><td><code>ros2 node info</code> <code>ros2 param</code></td><td>Nodes</td></tr>
+            <tr><td><code>rqt_graph</code></td><td>Graph</td></tr>
+            <tr><td><code>ros2 run turtlebot3_teleop teleop_keyboard</code></td><td>Live, drive pad</td></tr>
+            <tr><td>Checking every sensor by hand</td><td>Health</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4. How it works ============ -->
+  <section class="block" id="how">
+    <div class="block-head">
+      <span class="kicker"><em>04</em>How it works</span>
+      <h2>Robot, rosbridge, your browser.</h2>
+      <p>Data goes straight from rosbridge to your browser, and your drive commands go back the same way. The robot hands out the Studio page; the robot's data does not pass through it.</p>
+    </div>
+    <div class="flowl anim">
+      <div class="flowl-box glass"><span class="icon-chip"><svg class="ico"><use href="#i-robot"/></svg></span><h3>TurtleBot3</h3><p>ROS 2 on the real robot, or a simulated one in Gazebo on Ubuntu.</p></div>
+      <div class="wire" aria-hidden="true"><i class="pk"></i><i class="pk d2"></i><i class="pk back"></i></div>
+      <div class="flowl-box glass"><span class="icon-chip"><svg class="ico"><use href="#i-bridge"/></svg></span><h3>rosbridge <small>port 9090</small></h3><p>Turns topics into JSON over a WebSocket.</p></div>
+      <div class="wire" aria-hidden="true"><i class="pk"></i><i class="pk d2"></i><i class="pk back"></i></div>
+      <div class="flowl-box glass"><span class="icon-chip"><svg class="ico"><use href="#i-browser"/></svg></span><h3>TB3 Studio</h3><p>In your browser: pages, health checks, the drive pad.</p></div>
+    </div>
+    <p class="legend"><span><i class="lg-in"></i>robot data</span><span><i class="lg-out"></i>your commands</span></p>
+  </section>
+
+  <!-- ============ 4. Connect ============ -->
+  <section class="block" id="connect">
+    <div class="block-head">
+      <span class="kicker"><em>05</em>Connect</span>
+      <h2>Connect your TurtleBot3.</h2>
+      <p>Install once, then one command on the robot side. Open the address it prints on any computer or phone. Nothing to install on your computer.</p>
+    </div>
+
+    <div class="mode" role="tablist" aria-label="Which robot do you have?">
+      <button class="mode-btn" type="button" role="tab" id="modeSim" data-mode="sim" aria-selected="true"><svg class="ico sm"><use href="#i-browser"/></svg>Simulation (Gazebo)</button>
+      <button class="mode-btn" type="button" role="tab" id="modeReal" data-mode="real" aria-selected="false"><svg class="ico sm"><use href="#i-robot"/></svg>Real TurtleBot3</button>
+    </div>
+
+    <div class="connect" id="connectBox" data-mode="sim">
+      <ol class="csteps">
+        <li class="glass">
+          <span class="cnum">1</span>
+          <div>
+            <h3>Install TB3 Studio <span class="once-tag">Once</span></h3>
+            <p>TB3 Studio is a ROS 2 package. Put it next to TurtleBot3 <span class="only-sim">on your Ubuntu machine</span><span class="only-real">on the robot (log in with <code>ssh ubuntu@ROBOT-IP</code>)</span>, together with rosbridge, which lets a browser talk to ROS 2:</p>
+            <div class="cmd"><div class="cmd-head"><span class="where"><span class="only-sim">On Ubuntu</span><span class="only-real">On the robot</span></span><span class="what">rosbridge + TB3 Studio</span><button class="btn sm" data-copy="c1"><svg class="ico sm"><use href="#i-copy"/></svg>Copy</button></div><code id="c1">sudo apt update &amp;&amp; sudo apt install -y ros-jazzy-rosbridge-suite
+cd ~/turtlebot3_ws/src
+git clone https://github.com/sh3meem/tb3-studio-DEMO.git
+cd ~/turtlebot3_ws &amp;&amp; colcon build --packages-select tb3_studio
+source install/setup.bash</code></div>
+            <p class="see"><svg class="ico sm"><use href="#i-check"/></svg><span>You should see: the build ends with <code>Summary: 1 package finished</code>.</span></p>
+            <p class="hint-line"><b>TurtleBot3 is in another folder?</b> Use your own workspace instead of <code>~/turtlebot3_ws</code> in both places.</p>
+            <details class="fresh only-sim">
+              <summary>No TurtleBot3 on Ubuntu yet? Set it up from zero</summary>
+              <p>You need <b>Ubuntu 24.04 with ROS 2 Jazzy</b> (<a href="https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html" target="_blank" rel="noopener">install guide</a>). On a Mac or Windows, run Ubuntu in a virtual machine (for example UTM on a Mac). These are the steps from the <a href="https://emanual.robotis.com/docs/en/platform/turtlebot3/quick-start/" target="_blank" rel="noopener">ROBOTIS e-manual</a>. Do them before the box above:</p>
+              <div class="cmd"><div class="cmd-head"><span class="where">On Ubuntu</span><span class="what">a. Gazebo and the tools TurtleBot3 uses</span><button class="btn sm" data-copy="s1a"><svg class="ico sm"><use href="#i-copy"/></svg>Copy</button></div><code id="s1a">sudo apt update
+sudo apt install -y git python3-colcon-common-extensions \
+  ros-jazzy-ros-gz ros-jazzy-cartographer ros-jazzy-cartographer-ros \
+  ros-jazzy-navigation2 ros-jazzy-nav2-bringup</code></div>
+              <div class="cmd"><div class="cmd-head"><span class="where">On Ubuntu</span><span class="what">b. TurtleBot3 and its simulation, from ROBOTIS</span><button class="btn sm" data-copy="s1b"><svg class="ico sm"><use href="#i-copy"/></svg>Copy</button></div><code id="s1b">mkdir -p ~/turtlebot3_ws/src &amp;&amp; cd ~/turtlebot3_ws/src
+git clone -b jazzy https://github.com/ROBOTIS-GIT/DynamixelSDK.git
+git clone -b jazzy https://github.com/ROBOTIS-GIT/turtlebot3_msgs.git
+git clone -b jazzy https://github.com/ROBOTIS-GIT/turtlebot3.git
+git clone -b jazzy https://github.com/ROBOTIS-GIT/turtlebot3_simulations.git
+cd ~/turtlebot3_ws
+source /opt/ros/jazzy/setup.bash
+colcon build --symlink-install</code></div>
+              <div class="cmd"><div class="cmd-head"><span class="where">On Ubuntu</span><span class="what">c. Load ROS 2 and TurtleBot3 in every new terminal</span><button class="btn sm" data-copy="s1c"><svg class="ico sm"><use href="#i-copy"/></svg>Copy</button></div><code id="s1c">echo 'source /opt/ros/jazzy/setup.bash' &gt;&gt; ~/.bashrc
+echo 'source ~/turtlebot3_ws/install/setup.bash' &gt;&gt; ~/.bashrc
+echo 'export TURTLEBOT3_MODEL=burger' &gt;&gt; ~/.bashrc
+source ~/.bashrc</code></div>
+            </details>
+            <p class="only-real fresh-note">No ROS 2 on the robot yet? Set up its Raspberry Pi first with the <a href="https://emanual.robotis.com/docs/en/platform/turtlebot3/sbc_setup/" target="_blank" rel="noopener">ROBOTIS e-manual (SBC setup, Jazzy)</a>.</p>
+          </div>
+        </li>
+        <li class="glass">
+          <span class="cnum">2</span>
+          <div>
+            <h3>Start the robot and Studio</h3>
+            <p class="only-sim">One command starts Gazebo, rosbridge and Studio together:</p>
+            <p class="only-real">Log in to the robot. One command starts the robot, rosbridge and Studio together:</p>
+            <div class="only-sim"><div class="cmd"><div class="cmd-head"><span class="where">On Ubuntu</span><span class="what">One terminal</span><button class="btn sm" data-copy="s2"><svg class="ico sm"><use href="#i-copy"/></svg>Copy</button></div><code id="s2">ros2 launch tb3_studio studio.launch.py gazebo:=true</code></div></div>
+            <div class="only-real"><div class="cmd"><div class="cmd-head"><span class="where">On the robot</span><span class="what">One terminal</span><button class="btn sm" data-copy="r2"><svg class="ico sm"><use href="#i-copy"/></svg>Copy</button></div><code id="r2">ros2 launch tb3_studio studio.launch.py bringup:=true</code></div></div>
+            <p class="see"><svg class="ico sm"><use href="#i-check"/></svg><span>You should see: <code>TB3 Studio is ready. Open it in a browser … http://192.168.64.2:8080</code><span class="only-sim">, and Gazebo with the TurtleBot3 among the pillars</span>.</span></p>
+            <p class="hint-line"><b>The robot is already running?</b> Leave out <code class="only-sim">gazebo:=true</code><code class="only-real">bringup:=true</code>: then the command starts only rosbridge and Studio. <b>Package not found?</b> Run <code>source ~/turtlebot3_ws/install/setup.bash</code> first.</p>
+          </div>
+        </li>
+        <li class="glass">
+          <span class="cnum">3</span>
+          <div>
+            <h3>Open the address</h3>
+            <p>On any computer or phone on the same network, open the address the command printed, for example <code>http://192.168.64.2:8080</code>. Studio comes from the robot and connects to it by itself. Or type the IP in the box on this page.</p>
+            <p class="see"><svg class="ico sm"><use href="#i-check"/></svg><span>You should see: <b>Connected</b>, and the robot and its LiDAR on the Live page.</span></p>
+          </div>
+        </li>
+      </ol>
+
+      <aside class="cdetails glass">
+        <h3>Connection details</h3>
+        <dl>
+          <div><dt>Studio</dt><dd><code>http://ROBOT-IP:8080</code></dd></div>
+          <div><dt>rosbridge</dt><dd><code>ws://ROBOT-IP:9090</code>, filled in by itself</dd></div>
+          <div><dt>Find the IP</dt><dd>printed by the command, or <code>hostname -I</code></dd></div>
+          <div><dt>Robot side</dt><dd>Ubuntu 24.04, ROS 2 Jazzy, TurtleBot3</dd></div>
+          <div><dt>Your computer</dt><dd>nothing to install, any browser; phones too</dd></div>
+          <div><dt>Network</dt><dd>your computer and the robot on the same network</dd></div>
+        </dl>
+        <form class="quick" id="quickForm" novalidate>
+          <label for="quickUrl">Open your robot's Studio</label>
+          <div class="quick-row">
+            <input id="quickUrl" type="text" spellcheck="false" autocomplete="off" placeholder="192.168.64.2">
+            <button class="btn dark" type="submit">Open</button>
+          </div>
+          <p class="hint" id="quickNote">Type the robot's IP. Step 2 must be running.</p>
+        </form>
+        <p class="no-robot">No robot and no Ubuntu yet? <a href="studio.html?demo=1">Try the demo robot</a> in your browser first.</p>
+      </aside>
+    </div>
+
+    <div class="trouble glass">
+      <h3>If something does not work</h3>
+      <div class="tgrid">
+        <div><b><code>ros2: command not found</code></b><p>ROS 2 is not loaded in this terminal. Run <code>source /opt/ros/jazzy/setup.bash</code>.</p></div>
+        <div><b>Package <code>tb3_studio</code> not found</b><p>Load your workspace: <code>source ~/turtlebot3_ws/install/setup.bash</code>, or do step 1.</p></div>
+        <div><b>Package <code>rosbridge_server</code> not found</b><p>Install it: <code>sudo apt install ros-jazzy-rosbridge-suite</code>.</p></div>
+        <div><b>The address does not open</b><p>Is the command from step 2 still running? Same network? A firewall may block port 8080 (<code>sudo ufw allow 8080,9090/tcp</code>).</p></div>
+        <div><b>Port 8080 is busy</b><p>Add <code>port:=8081</code> to the command and open that port instead.</p></div>
+        <div><b>Connected, but no LiDAR</b><p>The LiDAR driver is not running, or the Gazebo world is paused.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5. FAQ ============ -->
+  <section class="block narrow" id="faq">
+    <div class="block-head">
+      <span class="kicker"><em>06</em>FAQ</span>
+      <h2>Questions people ask.</h2>
+    </div>
+    <div class="faq">
+      <details class="glass"><summary>Do I need to install anything?</summary><p>On your computer, nothing: Studio opens in your browser from the robot's address. On the robot side, the <code>tb3_studio</code> ROS 2 package and rosbridge (step 1 of Connect). TB3 Studio does not change the robot's own software.</p></details>
+      <details class="glass"><summary>I have never used ROS 2. Where do I start?</summary><p>Try the demo robot first, nothing to install. When you want the real thing, choose <b>Simulation (Gazebo)</b> under <a href="#connect">Connect</a> and open "No TurtleBot3 on Ubuntu yet?" in step 1. On a Mac or Windows, run Ubuntu 24.04 in a virtual machine.</p></details>
+      <details class="glass"><summary>Can I use it on a phone or tablet?</summary><p>Yes. Open the robot's address (<code>http://ROBOT-IP:8080</code>) on the phone, on the same network. The drive pad works with touch.</p></details>
+      <details class="glass"><summary>Can I use Studio without installing the package?</summary><p>Yes. Start only rosbridge (<code>ros2 launch rosbridge_server rosbridge_websocket_launch.xml</code>), download this project, double-click <code>studio.html</code> on your computer and type the robot's IP.</p></details>
+      <details class="glass"><summary>Why does Studio come from the robot, and not from a website?</summary><p>A page on a website (https://) is not allowed to talk to a robot on your home or lab network: Safari blocks it, and Chrome asks for permission first. When the robot hands out the page itself, browser and robot are on the same network and everything just works. This website is for reading and the demo.</p></details>
+      <details class="glass"><summary>Does it work with other robots?</summary><p>TB3 Studio is made for TurtleBot3 Burger. Topics, Publish, Services, Nodes and Graph read standard ROS 2 data, so they also work on other ROS 2 robots.</p></details>
+      <details class="glass"><summary>Is driving from Studio safe?</summary><p>The safety guard slows the robot near obstacles and stops it at the distance you set. Stop is always one click (or Space) away. The guard only limits driving from Studio.</p></details>
+      <details class="glass"><summary>Does it send my data anywhere?</summary><p>No. Your browser talks to your robot directly, and nothing goes through a server. The one outside request is the Urbanist font from Google Fonts. rosbridge and the Studio page have no password, so anyone on the same network can reach the robot: use a network you trust.</p></details>
+    </div>
+  </section>
+
+  <!-- ============ Final call ============ -->
+  <section class="final glass">
+    <h2>Open your TurtleBot3 in TB3 Studio.</h2>
+    <p>Start rosbridge, open Studio, type one address.</p>
+    <div class="row">
+      <a class="btn dark lg" href="studio.html">Open Studio <svg class="ico sm"><use href="#i-arrow"/></svg></a>
+      <a class="btn lg" href="studio.html?demo=1">Try the demo robot</a>
+    </div>
+  </section>
+</main>
+
+<footer class="lfoot">
+  <div class="lf-top">
+    <div class="lf-brand">
+      <a class="lbrand" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg><span>TB3 Studio</span></a>
+      <p>A live studio for TurtleBot3 on ROS 2. Free, runs on your computer, nothing to install on the robot but rosbridge.</p>
+      <span class="chip">Version 2.5</span>
+    </div>
+    <nav aria-label="Product"><h4>Product</h4><a href="studio.html">Open Studio</a><a href="studio.html?demo=1">Demo robot</a><a href="#studio">Features</a></nav>
+    <nav aria-label="Learn"><h4>Learn</h4><a href="#turtlebot3">TurtleBot3</a><a href="#terminal">Terminal to Studio</a><a href="#how">How it works</a></nav>
+    <nav aria-label="Get started"><h4>Get started</h4><a href="#connect">Connect</a><a href="#faq">FAQ</a><a href="https://github.com/sh3meem/tb3-studio-DEMO" target="_blank" rel="noopener">Source code on GitHub</a></nav>
+  </div>
+  <div class="lf-bottom">
+    <span>© 2026 TB3 Studio. An independent project, not made by ROBOTIS. TurtleBot3 is a robot by ROBOTIS.</span>
+    <span>Built for TurtleBot3 Burger · ROS 2 Jazzy</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

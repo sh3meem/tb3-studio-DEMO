@@ -1,0 +1,13 @@
+# macOS and editor files
+.DS_Store
+*.swp
+
+# Node (only used by the tests)
+node_modules/
+npm-debug.log*
+
+# Reports written by: npm run robot -- ROBOT-IP
+tests/reports/
+
+# Older material kept on the developer's computer only
+_archive/

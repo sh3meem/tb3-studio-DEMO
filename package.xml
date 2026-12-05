@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>tb3_studio</name>
+  <version>2.5.0</version>
+  <description>
+    TB3 Studio: a live studio for TurtleBot3 in the browser. One launch starts
+    rosbridge and hands out the Studio page; open http://ROBOT-IP:8080 on any
+    computer or phone on the same network.
+  </description>
+  <maintainer email="tb3studio@example.com">Mohammed Shameem Karuvara Kunnath</maintainer>
+  <license>TBD</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <exec_depend>rosbridge_server</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>launch_xml</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
