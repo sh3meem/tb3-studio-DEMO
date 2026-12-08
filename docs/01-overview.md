@@ -46,7 +46,6 @@ You see all of it in one window, and you can click instead of type.
 | Out | Why |
 |---|---|
 | Navigation, maps, SLAM, Nav2 goals | Removed on purpose to keep Studio simple. May come back as a separate page later |
-| AI chat and MCP | Removed on purpose (decision log, D6) |
 | Recording and replaying data | Later |
 | Cameras and 3D robot model | Later (the Burger has no camera) |
 | Other robots | Later. The pages read standard ROS 2 data, but are only tested on TurtleBot3 |

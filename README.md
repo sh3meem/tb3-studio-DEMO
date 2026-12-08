@@ -91,7 +91,6 @@ The Drive pad has a **safety guard**: it slows down near obstacles and stops bef
 ```
 tb3-studio/           (the ROS 2 package tb3_studio)
 ├── package.xml       the ROS 2 package description
-├── LICENSE           MIT
 ├── CMakeLists.txt    installs the pages, the launch file and the web server (nothing to compile)
 ├── launch/
 │   └── studio.launch.py   starts rosbridge + the Studio page (+ Gazebo or the robot, if asked)
@@ -140,4 +139,4 @@ Version 2.5, built for TurtleBot3 Burger on ROS 2 Jazzy. Tested with the demo ro
 
 Source code: https://github.com/sh3meem/tb3-studio-DEMO
 
-Licence: MIT, see [LICENSE](LICENSE). Made by Mohammed Shameem Karuvara Kunnath (sh3meem@gmail.com).
+Made by Mohammed Shameem Karuvara Kunnath (sh3meem@gmail.com).

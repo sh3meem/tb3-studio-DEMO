@@ -9,7 +9,7 @@
     computer or phone on the same network.
   </description>
   <maintainer email="sh3meem@gmail.com">Mohammed Shameem Karuvara Kunnath</maintainer>
-  <license>MIT</license>
+  <license>All rights reserved</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 

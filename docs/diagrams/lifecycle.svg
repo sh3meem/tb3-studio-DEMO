@@ -59,7 +59,7 @@
 <polyline points="320,452 345,452" fill="none" stroke="#66707B" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah)"/>
 <rect x="345" y="408" width="290" height="88" rx="16" fill="#FFFFFF" stroke="#FF5A36" stroke-width="2.2"/>
 <text x="361" y="435" font-size="15.5" font-weight="600" fill="#14171C" text-anchor="start" >4  Publish</text>
-<text x="361" y="457" font-size="12.5" font-weight="400" fill="#444B55" text-anchor="start" >GitHub repo, README, MIT licence: done</text>
+<text x="361" y="457" font-size="12.5" font-weight="400" fill="#444B55" text-anchor="start" >GitHub repo and README: done</text>
 <text x="361" y="474" font-size="12.5" font-weight="400" fill="#444B55" text-anchor="start" >next: release tag v2.5.0</text>
 <rect x="576.2" y="419" width="46.8" height="22" rx="11" fill="#FF5A36"/>
 <text x="599.6" y="434" font-size="12" font-weight="600" fill="#fff" text-anchor="middle" >Next</text>

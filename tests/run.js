@@ -251,7 +251,7 @@ async function packageChecks() {
   const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
   const pkg = read('package.xml'), cmake = read('CMakeLists.txt'), launchPy = read('launch/studio.launch.py');
   const version = JSON.parse(read('package.json')).version;
-  check('licence: MIT in LICENSE, package.xml and package.json, with a real maintainer email', /^MIT License/.test(read('LICENSE')) && /<license>MIT<\/license>/.test(pkg) && /<maintainer email="[^"@]+@(?!example\.com)[^"]+">/.test(pkg) && JSON.parse(read('package.json')).license === 'MIT');
+  check('no MIT licence left (no LICENSE file; package.xml and package.json agree), with a real maintainer email', !fs.existsSync(path.join(ROOT, 'LICENSE')) && /<license>All rights reserved<\/license>/.test(pkg) && /<maintainer email="[^"@]+@(?!example\.com)[^"]+">/.test(pkg) && JSON.parse(read('package.json')).license === 'UNLICENSED');
   check('package.xml: the package is called tb3_studio, same version as package.json', /<name>tb3_studio<\/name>/.test(pkg) && pkg.includes(`<version>${version}</version>`) && /<exec_depend>rosbridge_server<\/exec_depend>/.test(pkg));
   check('CMakeLists installs the pages, css/, js/, the launch file and the web server', ['index.html studio.html', 'DIRECTORY css js', 'DIRECTORY launch', 'PROGRAMS scripts/tb3_studio_web'].every(s => cmake.includes(s)));
   check('the launch file starts rosbridge and the Studio page (Gazebo and bringup optional)', ['rosbridge_websocket_launch.xml', "executable='tb3_studio_web'", "'gazebo'", "'bringup'", 'turtlebot3_world.launch.py'].every(s => launchPy.includes(s)));

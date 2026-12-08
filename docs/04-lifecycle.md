@@ -23,7 +23,7 @@ Every feature, small or big, goes round the same loop. A feature is only **verif
 | **1 Live view** | LiDAR scene, pose, drive pad with guard, battery, robot log, health checks | Done |
 | **2 Channels and system** | Topics (grouped), Publish, Services (with actions), Nodes, Graph. Home page. ROS 2 package. Clean project layout, docs, tests | **Done** |
 | **3 Test on a robot** | Robot check and the manual tests of the test plan | **Gazebo done** (5 Dec 2026: 41 pass, 0 fail; faults and reconnect pass). A real TurtleBot3: not yet, none available |
-| **4 Publish** | GitHub repository, README, licence, first release tag | **Next:** repository, README and MIT licence are done; the release tag is left |
+| **4 Publish** | GitHub repository, README, first release tag | **Next:** repository and README are done; the release tag is left |
 | **5 Grow** | See the ideas below | Later |
 
 ## Definition of done for a release
@@ -36,7 +36,7 @@ Every feature, small or big, goes round the same loop. A feature is only **verif
 
 ## Versions
 
-`MAJOR.MINOR.PATCH`. **2.0.0** is the first clean release (Nav2, maps, AI chat and MCP removed; new pages; new layout). A fix is a patch (2.0.1), a new page is a minor (2.1.0). 2.1 (a 3D robot model) and 2.2 (an AI assistant page and MCP server) were built and removed again; both are kept in `_archive/`. **2.3.0** adds the home page and folds Actions into Services. **2.4.0** needs no server (open `studio.html` directly), removes the Speed page, and makes Connect and Nodes simpler. **2.5.0** makes TB3 Studio a ROS 2 package: one launch starts rosbridge and the Studio page. It is published on GitHub under the MIT licence, with a four-step Connect section. Live charts on the Topics page were tried and removed again (kept in `_archive/`).
+`MAJOR.MINOR.PATCH`. **2.0.0** is the first clean release (Nav2 and maps removed; new pages; new layout). A fix is a patch (2.0.1), a new page is a minor (2.1.0). 2.1 and 2.2 added extra features, such as a 3D robot model, that were built and removed again; they are kept in `_archive/`. **2.3.0** adds the home page and folds Actions into Services. **2.4.0** needs no server (open `studio.html` directly), removes the Speed page, and makes Connect and Nodes simpler. **2.5.0** makes TB3 Studio a ROS 2 package: one launch starts rosbridge and the Studio page. It is published on GitHub, with a four-step Connect section. Live charts on the Topics page were tried and removed again (kept in `_archive/`).
 
 ## Ideas for phase 5 (in the order they are likely to help)
 
